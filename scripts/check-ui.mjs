@@ -21,6 +21,7 @@ for (const width of [1440, 390]) {
   assert.equal(await projectPage.locator('.case-hero h1').innerText(), 'Run a B.');
   assert.equal(await page.locator('dialog').count(), 0);
   await projectPage.close();
+  await page.locator('.opening a').click();
   await page.getByRole('button', { name: 'Switch to English', exact: true }).click();
   assert(await page.getByRole('heading', { name: /Yunseong/ }).count() === 1);
   await page.getByRole('button', { name: '한국어로 변경', exact: true }).click();

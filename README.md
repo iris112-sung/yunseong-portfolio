@@ -10,6 +10,7 @@ npm run dev
 Open the local URL printed by Vite. Production build: `npm run build`.
 UI verification (requires Google Chrome): `node scripts/check-ui.mjs`.
 Home, comparison and navigation verification: `node scripts/check-experience.mjs`.
+Section navigation: `node scripts/check-navigation.mjs`.
 Project case-study verification: `node scripts/check-project-pages.mjs`.
 Set `TEST_URL` to use a different local or deployed base URL.
 
@@ -18,7 +19,7 @@ and `#/projects/speaki`. Each page includes a service-flow study, development
 notes, labeled troubleshooting, benchmark sources and next validation steps.
 Section URLs such as `#/projects/speaki/troubleshooting` support direct loading.
 
-The home page combines a pre-rendered point field (`node scripts/render-wave.mjs`),
+The home page opens with a pausable three-project intro. The next screen combines a pre-rendered point field (`node scripts/render-wave.mjs`),
 a three-cap pilot chart, a gallery/list switch and selected reading notes.
 Speaki and Run a B link to original project captures from the case studies.
 Earlier visual components are retained in the source directory.

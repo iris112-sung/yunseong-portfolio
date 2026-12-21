@@ -21,7 +21,7 @@ export const pilotFindings = [
     en: ['Both finished 10 tasks. One passed 9, the other 7.', 'At 1.5× each setup’s base token cap, both finished 10 of 13 tasks. One agent reviewing design and code in sequence passed 2 more than two independent reviewers.']
   },
   {
-    ko: ['혼자 검토한 AI가 3개 더 맞혔습니다.', '두 에이전트가 설계와 코드를 나눠 검토하자 13개 과제를 모두 끝냈지만 채점은 7개만 통과했습니다. 한 에이전트가 차례로 검토했을 때는 12개를 끝내고 10개를 통과했습니다. 각 구성의 토큰 한도를 2배로 둔 예비 실험 결과입니다.'],
+    ko: ['혼자 검토한 AI가 3개 더 맞혔습니다.', '같은 13개 과제를 주고 완료와 통과를 따로 셌습니다. 각 구성의 토큰 한도를 2배로 뒀을 때, 순차 검토는 10개, 독립 검토는 7개를 맞혔습니다.'],
     en: ['Two reviewers finished all 13 tasks but passed 3 fewer.', 'I tested whether splitting design and code review helped AI agents. At twice each setup’s base token cap, sequential review passed 10 of 13 tasks; independent review passed 7.']
   }
 ];
@@ -29,11 +29,11 @@ export const pilotFindings = [
 export const findings = {
   'dual-brain': pilotFindings[2],
   speaki: {
-    ko: ['Whisper 3종 중 사투리에 강한 모델은?', '터치 대신 말로 주문하는 키오스크를 만들고 있습니다. 같은 주문 음성을 base, small, medium에 들려보니 사투리 샘플에서는 medium이 비교적 안정적이었습니다.'],
-    en: ['I tested 3 Whisper models on regional accents.', 'For people who have trouble using touchscreens, I compared base, small and medium on the same spoken orders. Medium was the most consistent on our dialect samples.']
+    ko: ['Whisper 3종 중 사투리에 강한 모델은?', '같은 주문 음성을 base, small, medium에 들려봤습니다. 테스트한 사투리 샘플에서는 medium이 비교적 안정적이었습니다.'],
+    en: ['I tested 3 Whisper models on regional accents.', 'I compared base, small and medium on the same spoken orders. Medium was the most consistent on our dialect samples.']
   },
   'run-a-b': {
-    ko: ['공고 탐색부터 맞춤 리포트까지 3단계', '소상공인이 공고마다 지원 자격을 찾아보는 수고를 줄이고 싶었습니다. 공고를 찾고 원문을 분석한 뒤, 내 사업에 맞는 이유를 리포트로 보여주도록 설계했습니다. 팀장으로 기획과 LoRA 파인튜닝을 맡았습니다.'],
-    en: ['A 3-step path from policy notice to tailored report.', 'To help small business owners check eligibility, I linked discovery, source analysis and recommendations. I led the team and fine-tuned the model with LoRA.']
+    ko: ['공고 탐색부터 맞춤 리포트까지 3단계', '공고를 찾고 원문 조건을 분석한 뒤 추천 근거를 리포트로 보여주도록 기획했습니다. 모델 학습은 LoRA로 진행했습니다.'],
+    en: ['A 3-step path from policy notice to tailored report.', 'I linked discovery, source analysis and recommendations. I led the team and fine-tuned the model with LoRA.']
   }
 };

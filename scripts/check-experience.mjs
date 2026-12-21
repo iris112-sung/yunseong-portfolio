@@ -12,6 +12,12 @@ try {
     await page.goto(url);
     await expect(page.locator('.signature')).toBeVisible();
     await page.evaluate(() => document.fonts.ready);
+    await expect(page.locator('.opening-mark[aria-hidden=false]')).toContainText('Speaki');
+    await page.screenshot({path:'test-results/opening-'+width+'.png'});
+    await page.locator('.opening-bottom button').nth(2).click();
+    await expect(page.locator('.opening-mark[aria-hidden=false]')).toContainText('Dual-Brain');
+    await page.locator('.opening a').click();
+    await expect.poll(() => page.locator('#about').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
     await expect.poll(() => page.locator('.wave').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
     if (width < 500) expect(await page.locator('.wave').evaluate(img => img.currentSrc)).toMatch(/wave-small\.webp$/);
     await page.screenshot({path:'test-results/home-'+width+'.png'});
@@ -19,6 +25,7 @@ try {
     await expect.poll(() => page.locator('.policy img').evaluate(img => img.naturalWidth)).toBeGreaterThan(0);
     await page.evaluate(() => window.scrollTo(0,0));
     await page.screenshot({path:'test-results/folio-'+width+'.png',fullPage:true});
+    await page.locator('.opening a').click();
     const fits = async () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(width);
       const rects = await page.locator('.mast > *').evaluateAll(items => items.map(el => el.getBoundingClientRect().toJSON()));
@@ -54,6 +61,20 @@ try {
     await page.close();
     console.log('PASS', width);
   }
+  const page = await browser.newPage({viewport: {width:1280, height:720}});
+  await page.goto(url);
+  for (const [index, name] of ['Speaki','Run a B','Dual-Brain','Speaki'].entries()) {
+    await expect(page.locator('.opening-mark[aria-hidden=false]')).toContainText(name);
+    await page.waitForTimeout(900);
+    const mark = page.locator('.opening-mark[aria-hidden=false]');
+    const box = await mark.locator('.opening-type').boundingBox();
+    expect(box.x).toBeGreaterThanOrEqual(0);
+    expect(box.x + box.width).toBeLessThanOrEqual(1280);
+    await page.screenshot({path:'test-results/reel-'+index+'.png'});
+  }
+  await page.mouse.wheel(0,680);
+  await expect.poll(() => page.locator('#about').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
+  await page.close();
   expect(errors).toEqual([]);
 } finally {
   await browser.close();

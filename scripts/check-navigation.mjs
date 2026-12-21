@@ -9,7 +9,7 @@ page.on('pageerror', error => errors.push(error.message));
 
 async function destination(selector) {
   return page.locator(selector).evaluate(element => {
-    const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const padding = element.id === "about" ? 0 : parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const top = element.getBoundingClientRect().top + scrollY - padding;
     return Math.max(0, Math.min(top, document.documentElement.scrollHeight - innerHeight));
   });

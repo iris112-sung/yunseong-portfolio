@@ -1,42 +1,10 @@
 import { useState } from 'react';
 import { motion, useReducedMotion, useSpring } from 'motion/react';
 import { ArrowUpRight, ArrowUp, LayoutGrid, List } from 'lucide-react';
-import { projects, findings, pilot, pilotFindings } from '../projects';
-
-function Comparison({ ko, cap, setCap }) {
-  return <figure className="comparison work-art">
-    <figcaption>
-      <span>{ko ? '예비 실험 · 채점 통과' : 'Pilot · Tasks passed'}</span>
-      <div role="group" aria-label={ko ? '각 구성의 토큰 한도' : 'Token cap per setup'}>
-        {[1, 1.5, 2].map((factor, index) => <button key={factor} type="button" aria-pressed={cap === index}
-          onClick={() => setCap(index)}>{factor}×</button>)}
-      </div>
-    </figcaption>
-    <div className="scores" aria-live="polite">
-      {pilot[cap].map(([done, passed], i) => <div key={i}>
-        <div className="score">
-          <span>{(ko ? ['순차 검토','독립 검토'] : ['Sequential','Independent'])[i]}</span>
-          <small>{ko ? done + '개 완료' : done + ' finished'}</small>
-          <b>{passed}<span>/13</span></b>
-        </div>
-        <div className="ticks" aria-hidden="true">
-          {Array.from({length:13}, (_, j) => <i key={j} className={j < passed ? 'pass' : ''}/>)}
-        </div>
-      </div>)}
-    </div>
-    <p>{ko ? '각 구성의 기본 토큰 한도 대비' : 'Relative to each setup’s base token cap'}</p>
-  </figure>;
-}
-
-function Voice({ ko }) {
-  return <div className="voice work-art">
-    <div aria-hidden="true">{Array.from({length:105}, (_, i) => {
-      const amp = Math.sin(i * .078) ** 2 * Math.cos(i * .128) ** 2;
-      return <i key={i} style={{height: (4 + (10 + 86 * amp) * (.66 + .32 * Math.sin(i * 3.6))) + '%'}}/>;
-    })}</div>
-    <span>{ko ? '“아이스 아메리카노 두 잔 주세요.”' : '“Two iced Americanos, please.”'}</span>
-  </div>;
-}
+import { projects, findings, pilotFindings } from '../projects';
+import { briefs } from '../caseBriefs';
+import IntroExperience from './IntroExperience';
+import { Comparison, Voice, Policy } from './ProjectArt';
 
 function Work({ lang }) {
   const [cap, setCap] = useState(2);
@@ -58,14 +26,17 @@ function Work({ lang }) {
         const [headline, description] = research && !list ? pilotFindings[cap][lang] : findings[slug][lang];
         return <article key={slug} className="work-piece">
           {!list && (research ? <Comparison ko={ko} cap={cap} setCap={setCap}/> : slug === 'speaki' ? <Voice ko={ko}/> :
-            <div className="policy work-art"><img src="./assets/projects/run-a-b-screen.webp" loading="lazy" alt={ko ? 'Run a B 정책 탐색 화면' : 'Run a B policy search'}/></div>)}
+            <Policy ko={ko}/>)}
           <div className="piece-body">
             <a className="piece-link" href={'#/projects/' + slug} target="_blank" rel="noopener noreferrer">
               <h3>{name}</h3><ArrowUpRight aria-hidden="true"/>
             </a>
             <p className="piece-topic">{project[lang][0]}{research && (ko ? ' · 논문 준비 중' : ' · Paper in preparation')}</p>
             <p className="piece-head">{headline}</p>
-            {!list && <p className="piece-text">{description}</p>}
+            {!list && <dl className="piece-story">
+              <div><dt>{ko ? '시작점' : 'Why'}</dt><dd>{briefs[slug][lang].why}</dd></div>
+              <div><dt>{ko ? '접근' : 'How'}</dt><dd>{description}</dd></div>
+            </dl>}
           </div>
         </article>;
       })}
@@ -84,6 +55,7 @@ export default function Home({ lang, reviews, reviewLink }) {
   };
 
   return <div className="folio">
+    <IntroExperience ko={ko} reduced={reduced}/>
     <section id="about" className="signature" onPointerMove={follow} onPointerLeave={() => drift.set(0)}>
       <motion.img className="wave" style={{ y: reduced ? 0 : drift }} alt="" src="./assets/wave.webp"
         srcSet="./assets/wave-small.webp 1120w, ./assets/wave.webp 2400w"
@@ -91,8 +63,11 @@ export default function Home({ lang, reviews, reviewLink }) {
       <div className="folio-width">
         <h1><span>Yunseong</span><br/><em>Bae<span>.</span></em></h1>
         <p className="byline">{ko ? '배윤성' : 'Yunseong Bae'} <i/> AI Engineer</p>
-        <p className="bio">{ko ? <>사투리로 주문하는 키오스크를 만들고,<br/>AI가 쓴 코드를 어떻게 검토할지 연구합니다.</> :
-          <>I build voice kiosks for regional accents and study how AI agents review code.</>}</p>
+        <div className="bio">
+          <p>{ko ? '작은 기기에서도 정확한 답을 낼 수 있을까?' : 'Can a smaller device still get the answer right?'}</p>
+          {ko ? '양자화와 추론 최적화를 공부합니다. 모델을 비교할 때는 같은 입력으로 다시 돌려 보고, 어떤 답이 달라졌는지 직접 확인합니다.' :
+            'I study quantization and inference optimization. I replay the same inputs across models and check exactly which answers change.'}
+        </div>
       </div>
     </section>
     <Work lang={lang}/>

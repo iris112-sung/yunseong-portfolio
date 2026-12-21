@@ -101,7 +101,8 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
   font-weight: 600;
 }
 .byline i { width: 38px; height: 1px; background: currentColor; }
-.signature .bio { max-width: 400px; margin-top: 12px; font-size: 18px; line-height: 1.62; color: var(--sub); }
+.signature .bio p { color: var(--ink); font-size: 1.1em; margin-bottom: 5px; font-weight: 650; }
+.signature .bio { max-width: 440px; word-break: keep-all; text-wrap: pretty; margin-top: 12px; font-size: 18px; line-height: 1.62; color: var(--sub); }
 .band-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 24px; }
 .folio h2 { font: 600 40px/1.15 var(--font-emphasis); }
 .folio sup { margin-left: 9px; font-size: 16px; vertical-align: top; line-height: 1.6; }
@@ -123,7 +124,10 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
 .piece-link:hover svg { transform: translate(3px, -3px); }
 .piece-topic { margin-top: 7px; font-size: 16px; font-weight: 550; color: #0061cd; }
 .piece-head { margin-top: 26px; font-weight: 660; font-size: 23px; line-height: 1.42; text-wrap: pretty; }
-.piece-text { margin-top: 10px; color: var(--sub); font-size: 17px; line-height: 1.72; text-wrap: pretty; }
+.piece-story { margin: 16px 0 0; display: grid; gap: 10px; }
+.piece-story div { display: grid; grid-template-columns: 3.25em 1fr; font-size: 17px; line-height: 1.62; }
+.piece-story dt { font-weight: 600; }
+.piece-story dd { margin: 0; color: var(--sub); text-wrap: pretty; word-break: keep-all; }
 .work-list .piece-body {
   display: grid; grid-template-columns: 26% 30% auto; align-items: center;
   border-top: 1px solid var(--rule); padding: 32px 48px 32px 0;
@@ -173,15 +177,6 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
 .archive.container { padding-top: 132px; }
 .archive .search { margin-top: 32px; }
 
-.case-study { color: var(--ink); }
-.case-study .case-tagline { font-weight: 650; text-wrap: pretty; font-size: 30px; }
-.case-study .case-hero-description { font-size: 18px; line-height: 1.7; max-width: 695px; color: var(--sub); }
-.case-study :is(.case-kicker, .case-status, .case-languages button, .case-facts dt) { font-size: 13px; }
-.case-study :is(.case-facts dd, .case-return, .case-benchmark-table td, .case-benchmark-table th) { font-size: 15px; }
-.case-study .case-index a { font-size: 14px; }
-.case-section :is(p:not(.case-kicker), dd, li) { font-size: 17px; line-height: 1.78; }
-.case-study :is(.case-flow, .case-records, .case-issues) p { font-size: 16px; }
-.case-study :is(.case-workflow, .case-troubleshooting, .case-learnings) { background: #f4f8fc; }
 
 @media (min-width: 1650px) {
   .signature .wave { width: 59%; }
@@ -201,9 +196,9 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
   .signature { min-height: 510px; }
   .signature .wave { width: 58%; height: 76%; top: 13%; right: -9%; }
   .signature h1 { font-size: 78px; }
-  .signature .bio { font-size: 16px; max-width: 315px; }
+  .signature .bio { font-size: 16px; max-width: 345px; }
   .work-grid .work-piece:first-child { grid-template-columns: 1fr 1fr; }
-  .piece-text { font-size: 16px; }
+  .piece-story div { font-size: 16px; }
   .piece-head { margin-top: 18px; font-size: 20px; }
   .comparison { padding: 22px; min-height: 300px; }
   .comparison button { width: 40px; }
@@ -225,7 +220,7 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
   .mast .dock { top: 15px; padding: 3px; }
   .mast .dock a { padding: 8px 12px; font-size: 14px; }
   .signature { padding: 96px 0 38px; min-height: 440px; }
-  .signature .wave { width: 60%; height: 64%; right: -15%; top: 16%; }
+  .signature .wave { width: 56%; height: 60%; right: -17%; top: 11%; }
   .signature h1 { font-size: 66px; }
   .signature .byline { margin-top: 22px; font-size: 18px; }
   .folio h2 { font-size: 29px; }
@@ -255,16 +250,12 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
   .signoff a:last-child { margin-left: auto; }
   .signoff span { width: 100%; }
   .archive.container { padding-top: 100px; }
-  .case-study .case-tagline { font-size: 23px; }
-  .case-study .case-hero-description { font-size: 16px; }
-  .case-study .case-index a { font-size: 13px; }
-  .case-study :is(.case-kicker, .case-status, .case-languages button, .case-facts dt) { font-size: 12px; }
 }
 @media (max-width: 570px) {
   .mast .dock a { font-size: 13px; padding-inline: 9px; }
   .signature { display: flex; flex-direction: column-reverse; padding: 104px 0 0; }
   .signature .wave { position: relative; width: 112%; height: 215px; right: auto; top: auto; margin: 6px 0 20px -12%; display: block; }
-  .signature .bio { max-width: 340px; }
+  .signature .bio { max-width: 370px; }
   .signature h1 { font-size: 68px; }
   .comparison { aspect-ratio: auto; }
   .voice { gap: 12px; }
@@ -290,6 +281,7 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
   .mast-end button { width: 28px; }
   .signature h1 { font-size: 53px; }
   .signature .bio { font-size: 14px; }
+
   .signature .wave { height: 182px; }
   .folio h2 { font-size: 23px; }
   .folio-width { width: calc(100% - 34px); }

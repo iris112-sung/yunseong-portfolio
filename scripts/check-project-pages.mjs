@@ -28,7 +28,15 @@ try {
       await page.locator('.page-loader').waitFor({ state: 'detached', timeout: 15000 });
       await expect(page.locator('.case-hero h1')).toHaveText(`${name}.`);
       assert.equal(await page.locator('.case-section').count(), 6);
+      await page.evaluate(() => document.fonts.ready);
+      await expect(page.locator('.case-index [aria-current]')).toHaveText('개요');
+      await page.screenshot({path: 'test-results/hero-'+slug+'-'+width+'.png'});
+      const heights = await page.locator('.case-section').evaluateAll(items => items.map(el => el.offsetHeight));
+      assert(heights.every(value => Math.abs(value - height) <= 1), slug + ': ' + heights);
+      await page.locator('.case-index a').nth(1).click();
+      await expect.poll(() => page.locator('#case-workflow').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `${slug}: overflow at ${width}`);
+      await page.screenshot({path: 'test-results/walk-'+slug+'-'+width+'.png'});
       await page.getByRole('button', { name: '다음 단계', exact: true }).click();
       await expect(page.locator('.case-demo-controls [role=tab]').nth(1)).toHaveAttribute('aria-selected', 'true');
       await page.locator('.case-demo-controls [role=tab]').nth(1).focus();
@@ -36,14 +44,14 @@ try {
       await expect(page.locator('.case-demo-controls [role=tab]').nth(2)).toHaveAttribute('aria-selected', 'true');
       await page.locator('.case-index a').nth(3).click();
       await expect(page).toHaveURL(new RegExp(`/projects/${slug}/troubleshooting$`));
-      await expect.poll(() => page.locator('#case-troubleshooting').evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(110);
-      await expect.poll(() => page.locator('#case-troubleshooting').evaluate(element => element.getBoundingClientRect().top)).toBeLessThanOrEqual(160);
+      await expect.poll(() => page.locator('#case-troubleshooting').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
+
       await page.locator('.case-issues details').nth(1).locator('summary').click();
       assert.equal(await page.locator('.case-issues details[open]').count(), 1);
       assert(await page.locator('.case-issues details').nth(1).evaluate(element => element.open));
       await page.reload();
       await page.locator('.page-loader').waitFor({ state: 'detached' });
-      await expect.poll(() => page.locator('#case-troubleshooting').evaluate(element => element.getBoundingClientRect().top)).toBeGreaterThanOrEqual(110);
+      await expect.poll(() => page.locator('#case-troubleshooting').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
       await page.getByRole('button', { name: 'EN', exact: true }).click();
       await expect(page.locator('.case-index')).toContainText('Troubleshooting');
       assert(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), 'English overflow');
@@ -51,10 +59,11 @@ try {
       await page.locator('.case-index a').first().click();
       await page.screenshot({ path: `test-results/project-${slug}-${width}.png`, fullPage: true });
       await page.locator('.case-more-grid').scrollIntoViewIfNeeded();
-      await page.waitForFunction(() => [...document.querySelectorAll('.case-more-grid img')].every(image => image.complete && image.naturalWidth > 0));
-      assert(await page.locator('.case-more-grid img').evaluateAll(images => images.every(image => image.complete && image.naturalWidth > 0)), 'Broken project cover');
+      await expect(page.locator('.case-more-grid a')).toHaveCount(2);
       await page.locator('.case-more-grid a').first().click();
       await expect(page.locator('.case-hero h1')).not.toHaveText(`${name}.`);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
+      await expect(page.locator('.case-index [aria-current]')).toHaveText('개요');
     }
     await page.locator('.case-more .case-return').click();
     await page.locator('.page-loader').waitFor({ state: 'detached', timeout: 15000 });

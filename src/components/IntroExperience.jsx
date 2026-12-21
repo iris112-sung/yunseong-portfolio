@@ -1,57 +1,57 @@
-import { useRef } from 'react';
-import { motion, transform, useScroll, useTransform } from 'motion/react';
+import { useEffect, useRef, useState } from 'react';
+import { ArrowDown, Pause, Play } from 'lucide-react';
 import { projects } from '../projects';
+import './Opening.css';
 
-const openingProjects = ['speaki', 'run-a-b', 'dual-brain'].map(slug => projects.find(project => project.slug === slug));
+const sequence = ['speaki','run-a-b','dual-brain'].map(slug => projects.find(p => p.slug === slug));
 
-const brandExit = 0.28;
-const brandFade = transform([0.08, brandExit], [1, 0]);
-const brandLift = transform([0.08, brandExit], [0, -68]);
-const firstReveal = transform([0.20, 0.49], ['105%', '0%']);
-const secondReveal = transform([0.28, 0.57], ['105%', '0%']);
-const titleFade = transform([0.20, 0.38], [0, 1]);
-const identityFade = transform([0.44, 0.65], [0, 1]);
+// Three silhouettes: sound peaks, stacked notices, and paired signals.
+function signal(slug, t) {
+  const wave = angle => Math.sin(angle);
+  if (slug === 'run-a-b') return 0.22 + (1 - Math.abs((t * 6) % 2 - 1)) ** .65 * .72;
+  if (slug === 'dual-brain') return .13 + .84 * (wave(t * Math.PI * 2) ** 2);
+  return .08 + Math.sin(Math.PI * t) ** 2 * (.45 + .26 * wave(t * 38) + .20 * wave(t * 207));
+}
 
-export default function IntroExperience({ lang, reduced }) {
-  const ref = useRef(null);
-  const { scrollYProgress } = useScroll({ target: ref, offset: ['start start', 'end end'] });
-  // Derive every layer from the same sticky-stage progress.
-  const brandOpacity = useTransform(scrollYProgress, brandFade);
-  const brandY = useTransform(scrollYProgress, brandLift);
-  const brandPlayback = useTransform(scrollYProgress, value => value < brandExit ? 'running' : 'paused');
-  const firstLine = useTransform(scrollYProgress, firstReveal);
-  const secondLine = useTransform(scrollYProgress, secondReveal);
-  const titleOpacity = useTransform(scrollYProgress, titleFade);
-  const identityOpacity = useTransform(scrollYProgress, identityFade);
-  const stillBrand = useTransform(scrollYProgress, value => Number(value < brandExit));
-  const stillTitle = useTransform(scrollYProgress, value => Number(value >= brandExit));
-  const ko = lang === 'ko';
-
-  return <section ref={ref} className={`intro-experience${reduced ? ' is-reduced' : ''}`} aria-label={ko ? '배윤성 포트폴리오 인트로' : 'Yunseong Bae portfolio intro'}>
-    <div className="intro-stage">
-      <motion.div className="intro-brand" style={reduced ? { opacity: stillBrand } : {
-        opacity: brandOpacity, y: brandY, '--brand-playback': brandPlayback
-      }}>
-        <div className="intro-brand-sequence" role="img" aria-label={openingProjects.map(project => project.name).join(', ')}>
-          {openingProjects.map(project => <span key={project.slug}
-            className={`intro-brand-mark intro-brand-mark--${project.slug}`} aria-hidden="true">
-            <span className="intro-brand-mask"><span className="intro-brand-word">{project.name}</span></span>
-          </span>)}
-        </div>
-      </motion.div>
-      <motion.div className="intro-statement" style={{ opacity: reduced ? stillTitle : titleOpacity }}>
-        <h1>
-          <span className="intro-title-mask"><motion.span className="intro-glass-line" style={{ y: reduced ? 0 : firstLine }}>
-            {ko ? '더 깊이 이해하고,' : 'Understand deeper.'}
-          </motion.span></span>
-          <span className="intro-title-mask"><motion.span className="intro-glass-line intro-glass-line--accent" style={{ y: reduced ? 0 : secondLine }}>
-            {ko ? '더 빠르게 구현합니다.' : 'Build faster.'}
-          </motion.span></span>
-        </h1>
-        <motion.p className="intro-identity" style={{ opacity: reduced ? 1 : identityOpacity }}>
-          {ko ? '배윤성' : 'Yunseong Bae'}<span>AI ENGINEER</span>
-        </motion.p>
-      </motion.div>
+export default function IntroExperience({ ko, reduced }) {
+  const root = useRef(null);
+  const [index, setIndex] = useState(0);
+  const [visible, setVisible] = useState(true);
+  const [paused, setPaused] = useState(false);
+  const playing = visible && !paused && !reduced;
+  useEffect(() => {
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting));
+    observer.observe(root.current);
+    return () => observer.disconnect();
+  }, []);
+  useEffect(() => {
+    if (!playing) return;
+    const timer = setInterval(() => setIndex(i => (i + 1) % sequence.length), 2800);
+    return () => clearInterval(timer);
+  }, [playing]);
+  const toggle = paused ? (ko ? '재생' : 'Play') : (ko ? '일시 정지' : 'Pause');
+  return <section ref={root} className="opening" aria-label={ko ? '프로젝트 인트로' : 'Selected projects'}>
+    <div className="opening-top folio-width">
+      <span className="initials">yb<span>.</span></span>
+      <span>Yunseong Bae</span>
+    </div>
+    <div className="opening-sequence">
+      {sequence.map(({slug,name,...project}, i) =>
+        <div className={'opening-mark opening-' + slug} key={slug} aria-hidden={i !== index}>
+          <div className="opening-type"><span>{name}</span></div>
+          <span>{project[ko ? 'ko' : 'en'][0]}</span>
+          <div className="opening-signal" aria-hidden="true">
+            {Array.from({length:161}, (_, j) => <i key={j} style={{height: signal(slug, j/160) * 100 + '%', animationDelay: (j * 2) + 'ms'}}/>)}
+          </div>
+        </div>)}
+    </div>
+    <div className="opening-bottom folio-width">
+      <div>{sequence.map(({name}, i) => <button key={name} type="button" aria-pressed={i === index}
+        onClick={() => { setIndex(i); setPaused(true); }} aria-label={name} title={name}>0{i + 1}</button>)}</div>
+      <a href="#about" aria-label={ko ? '자기소개로 이동' : 'Go to introduction'}><ArrowDown size={24}/></a>
+      {!reduced && <button type="button" title={toggle} aria-label={toggle} onClick={() => setPaused(!paused)}>
+        {paused ? <Play size={19}/> : <Pause size={19}/>}
+      </button>}
     </div>
   </section>;
 }

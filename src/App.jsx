@@ -17,13 +17,14 @@ function scrollToSection(hash, behavior) {
   // Reveal transforms must not shift the section's scroll destination.
   let top = 0;
   for (let element = target; element; element = element.offsetParent) top += element.offsetTop;
-  const padding = parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const padding = hash === '#about' ? 0 : parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   window.scrollTo({ top: Math.max(0, top - padding), behavior });
 }
 
 export default function App() {
   const [lang, setLang] = useState(() => { try { return localStorage.getItem('portfolio-language') === 'en' ? 'en' : 'ko'; } catch { return 'ko'; } });
   const [route, setRoute] = useState(portfolioHash);
+  const [opening, setOpening] = useState(true);
   const [activeSection, setActiveSection] = useState('#about');
   const [query, setQuery] = useState('');
   const [fontsReady, setFontsReady] = useState(false);
@@ -102,6 +103,8 @@ export default function App() {
     let frame = 0;
     const update = () => {
       frame = 0;
+      const aboutTop = sections[0].element.getBoundingClientRect().top;
+      setOpening(aboutTop > innerHeight * 0.55);
       const marker = Math.min(innerHeight * 0.35, 320);
       let active = '#about';
       for (const section of sections) {
@@ -146,7 +149,7 @@ export default function App() {
     <LoadingScreen ready={ready} lang={lang}/>
     <div className="app-shell" inert={!ready} aria-busy={!ready}>
     <a className="skip" href="#main">{ko ? '본문으로 이동' : 'Skip to content'}</a>
-    <div className="mast" role="banner">
+    <div className={isBlog ? "mast" : "mast home-mast"} role="banner" inert={!isBlog && opening}>
       <a className="initials" href="#/" aria-label="Yunseong Bae">yb<span>.</span></a>
       <nav className="dock" aria-label={ko ? '주요 탐색' : 'Main navigation'}>
         {navItems.map(({value, label}) => {
