@@ -19,18 +19,12 @@ async function settledAt(selector) {
   await expect.poll(async () => Math.abs(await page.evaluate(() => scrollY) - await destination(selector)), { timeout: 8000 }).toBeLessThan(3);
 }
 
-async function openNavigation() {
-  const menu = page.getByRole('button', { name: 'Menu', exact: true });
-  if (await menu.isVisible() && await menu.getAttribute('aria-expanded') === 'false') await menu.click();
-}
-
 async function choose(name) {
-  await openNavigation();
-  await page.getByRole('radio', { name, exact: true }).click();
+  await page.locator('.dock').getByRole('link', { name, exact: true }).click();
 }
 
 async function selected(name) {
-  await expect(page.getByRole('radio', { name, exact: true, includeHidden: true })).toHaveAttribute('aria-checked', 'true');
+  await expect(page.locator('.dock [aria-current]')).toHaveText(name);
 }
 
 async function manualScroll(selector, name, wheel = false) {
@@ -47,7 +41,6 @@ async function manualScroll(selector, name, wheel = false) {
 }
 
 async function thumbAligned() {
-  await openNavigation();
   await expect.poll(() => page.evaluate(() => {
     const thumb = window.readNavigationThumb();
     return Math.max(Math.abs(thumb.left - thumb.expectedLeft), Math.abs(thumb.right - thumb.expectedRight));
@@ -55,18 +48,12 @@ async function thumbAligned() {
 }
 
 async function animatedScroll(selector, name, wheel = false) {
-  await openNavigation();
   await page.evaluate(() => {
     window.readNavigationThumb = () => {
-      const track = document.querySelector('.scroll-header .rubber-segment');
-      const thumb = track.querySelector('.rubber-segment__thumb');
-      const selected = track.querySelector('[aria-checked=true]').getBoundingClientRect();
-      const bounds = track.getBoundingClientRect();
-      const padding = parseFloat(getComputedStyle(track).getPropertyValue('--rs-inset'));
-      const inset = getComputedStyle(thumb).clipPath.split('round')[0].match(/-?[\d.]+/g).map(Number);
-      const right = inset[1] ?? inset[0];
-      const left = inset[3] ?? right;
-      return { left, right, expectedLeft: selected.left - bounds.left - padding, expectedRight: bounds.right - selected.right - padding };
+      const selected = document.querySelector('.dock [aria-current]');
+      const {left, right} = selected.querySelector('.dock-thumb').getBoundingClientRect();
+      const bounds = selected.getBoundingClientRect();
+      return { left, right, expectedLeft: bounds.left, expectedRight: bounds.right };
     };
   });
   await thumbAligned();
@@ -96,7 +83,7 @@ async function smoothNavigation(name, selector) {
   const start = await page.evaluate(() => {
     window.navigationSamples = [];
     const collect = time => {
-      window.navigationSamples.push({ time, y: scrollY, hash: location.hash, selected: document.querySelector('.scroll-header [aria-checked=true]')?.textContent.trim() });
+      window.navigationSamples.push({ time, y: scrollY, hash: location.hash, selected: document.querySelector('.dock [aria-current]')?.textContent.trim() });
       window.navigationFrame = requestAnimationFrame(collect);
     };
     window.navigationFrame = requestAnimationFrame(collect);
@@ -133,6 +120,8 @@ try {
     await manualScroll('#reading', '논문 기록');
     await expect(page.locator('.archive')).toHaveCount(0);
     await choose('논문 기록');
+    await settledAt('#reading');
+    await page.locator('#reading a[href="#/reviews"]').click();
     await expect(page.locator('.archive h1')).toContainText('Study Archive');
     await selected('논문 기록');
     await choose('소개');
@@ -141,7 +130,6 @@ try {
     await page.evaluate(() => window.scrollTo({ top: document.documentElement.scrollHeight, behavior: 'instant' }));
     await selected('연락');
     await manualScroll('#about', '소개');
-    await openNavigation();
     await page.evaluate(y => window.scrollTo({ top: y, behavior: 'instant' }), await destination('#reading'));
     await selected('논문 기록');
     await page.waitForTimeout(60);
@@ -165,6 +153,8 @@ try {
     await expect(page).toHaveURL(/#projects$/);
 
     await choose('논문 기록');
+    await settledAt('#reading');
+    await page.locator('#reading a[href="#/reviews"]').click();
     await expect(page.locator('.archive h1')).toContainText('Study Archive');
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
     await expect(page.locator('main')).toHaveCSS('opacity', '1');

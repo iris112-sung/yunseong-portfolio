@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { ArrowLeft, ArrowRight, ArrowUpRight, AudioLines, Check, ChevronDown, FileText, Layers3, ChartColumn, ScanText, ShieldCheck, Sparkles } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
+import { pilot, findings } from '../projects';
 import { projectDetails } from '../projectDetails';
 import { projectCaseStudies } from '../projectCaseStudies';
 import './ProjectCaseStudy.css';
@@ -17,9 +18,7 @@ function FlowExample({ project, study, lang }) {
   const reduced = useReducedMotion();
   const ko = lang === 'ko';
   const research = project.slug === 'dual-brain';
-  const results = [
-    [[5,5],[5,5]], [[10,9],[10,7]], [[12,10],[13,7]]
-  ][step];
+  const results = pilot[step];
   return <figure className={`case-demo case-demo--${project.slug}`}>
     <div className="case-demo-inner">
       <figcaption><span>{research ? (ko ? '예비 실험 결과' : 'Pilot results') : ko ? '서비스 흐름 예시' : 'Service flow study'}</span><span>{String(step + 1).padStart(2, '0')} / 03</span></figcaption>
@@ -86,7 +85,7 @@ export default function ProjectCaseStudy({ project, projects, lang, setLang, rea
     <a className="case-skip" href={`#/projects/${project.slug}/overview`}>{ko ? '본문으로 이동' : 'Skip to content'}</a>
     <div className="case-topbar" role="banner"><a className="case-wordmark" href="#/">Yunseong Bae<span> / PROJECT NOTES</span></a><div className="case-topbar-actions"><label className="case-project-select"><span className="sr-only">{ko ? '프로젝트 선택' : 'Select a project'}</span><select value={project.slug} onChange={event => { location.hash = `/projects/${event.target.value}`; }}>{projects.map(item => <option key={item.slug} value={item.slug}>{item.name}</option>)}</select><ChevronDown size={14}/></label><div className="case-languages">{['ko','en'].map(value => <button key={value} aria-pressed={lang === value} onClick={() => setLang(value)}>{value === 'ko' ? 'KR' : 'EN'}</button>)}</div><a className="case-return" href="#projects" aria-label={ko ? '포트폴리오로 돌아가기' : 'Back to portfolio'} title={ko ? '포트폴리오로 돌아가기' : 'Back to portfolio'}><ArrowLeft size={15}/><span>{ko ? '포트폴리오' : 'Portfolio'}</span></a></div></div>
     <main id="project-main">
-      <div className="case-hero case-container"><div className="case-hero-top"><p className="case-kicker">SELECTED WORK / {String(index + 1).padStart(2,'0')}</p><p className="case-status"><span/>{study.status[lang]}</p></div><h1>{project.name}<span>.</span></h1><p className="case-tagline">{project[lang][0]}</p><p className="case-hero-description">{project[lang][2]}</p><dl className="case-facts"><div><dt>{ko ? '참여 역할' : 'My role'}</dt><dd>{project[lang][1]}</dd></div><div><dt>{ko ? '프로젝트' : 'Project'}</dt><dd>{study.period[lang]}</dd></div><div><dt>STACK</dt><dd>{project.tags.join(' · ')}</dd></div></dl></div>
+      <div className="case-hero case-container"><div className="case-hero-top"><p className="case-kicker">SELECTED WORK / {String(index + 1).padStart(2,'0')}</p><p className="case-status"><span/>{study.status[lang]}</p></div><h1>{project.name}<span>.</span></h1><p className="case-tagline">{findings[project.slug][lang][0]}</p><p className="case-hero-description">{findings[project.slug][lang][1]}</p><dl className="case-facts"><div><dt>{ko ? '참여 역할' : 'My role'}</dt><dd>{project[lang][1]}</dd></div><div><dt>{ko ? '프로젝트' : 'Project'}</dt><dd>{study.period[lang]}</dd></div><div><dt>STACK</dt><dd>{project.tags.join(' · ')}</dd></div></dl></div>
       <FlowExample project={project} study={study} lang={lang}/>
       <nav className="case-index" aria-label={ko ? '프로젝트 목차' : 'Case study contents'}>{(research ? sections.map(item => ({
         workflow: ['workflow','실험 결과','Results'], build: ['build','실험 설계','Methods'], benchmark: ['benchmark','관련 연구','Related work']

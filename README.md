@@ -9,7 +9,7 @@ npm run dev
 
 Open the local URL printed by Vite. Production build: `npm run build`.
 UI verification (requires Google Chrome): `node scripts/check-ui.mjs`.
-Intro and carousel verification: `node scripts/check-experience.mjs`.
+Home, comparison and navigation verification: `node scripts/check-experience.mjs`.
 Project case-study verification: `node scripts/check-project-pages.mjs`.
 Set `TEST_URL` to use a different local or deployed base URL.
 
@@ -18,10 +18,10 @@ and `#/projects/speaki`. Each page includes a service-flow study, development
 notes, labeled troubleshooting, benchmark sources and next validation steps.
 Section URLs such as `#/projects/speaki/troubleshooting` support direct loading.
 
-The opening loops through the Speaki, Run a B, and Dual-Brain wordmarks before a
-scroll-linked headline reveal. Speaki and Run a B link to original project captures.
-The gallery uses React Bits FlexCarousel. Earlier visual components are
-retained in the source directory.
+The home page combines a pre-rendered point field (`node scripts/render-wave.mjs`),
+a three-cap pilot chart, a gallery/list switch and selected reading notes.
+Speaki and Run a B link to original project captures from the case studies.
+Earlier visual components are retained in the source directory.
 Source revision and license are recorded in `src/components/react-bits/NOTICE.md`.
 
 ## Deployment

@@ -13,7 +13,7 @@ try {
   await home.goto(`${url}#projects`);
   await home.locator('.page-loader').waitFor({ state: 'detached', timeout: 15000 });
   const newPage = home.waitForEvent('popup');
-  await home.locator('.project-detail-button').click();
+  await home.locator('.piece-link[href="#/projects/run-a-b"]').click();
   const detail = await newPage;
   await expect(detail.locator('.case-hero h1')).toHaveText('Run a B.');
   assert.equal(await home.locator('dialog').count(), 0);
@@ -58,7 +58,7 @@ try {
     }
     await page.locator('.case-more .case-return').click();
     await page.locator('.page-loader').waitFor({ state: 'detached', timeout: 15000 });
-    await expect(page.locator('#projects h2')).toHaveText('문제에서 시작한 프로젝트');
+    await expect(page.locator('#projects h2')).toHaveText('Selected work03');
     assert.equal(await page.locator('html').evaluate(element => element.classList.contains('is-project-page')), false);
     await page.goto(`${url}#/projects/missing`);
     await expect(page.locator('.case-not-found h1')).toBeVisible();
