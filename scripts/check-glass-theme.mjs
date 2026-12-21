@@ -76,7 +76,7 @@ try {
     assert(floating.blur.includes('blur') && floating.background.includes('linear-gradient'), 'Missing floating glass surface');
     assert(floating.width < width - 20 && Math.abs(floating.center - width / 2) < 1, 'Glass navigation must float in the center');
     assert.equal(floating.left, width > 700 ? -16 : 0, 'Only the desktop name-side glass edge should extend to the left');
-    await expect(page.locator('.scroll-header .rubber-segment__thumb')).toHaveCSS('background-color', 'rgba(105, 75, 130, 0.78)');
+    await expect(page.locator('.scroll-header .rubber-segment__thumb')).toHaveCSS('background-color', 'rgba(0, 108, 165, 0.78)');
     await expect(page.locator('.scroll-header .rubber-segment__thumb')).toHaveCSS('color', 'rgb(255, 255, 255)');
     await expect(page.locator('.scroll-header .rubber-segment__copy').first()).not.toHaveCSS('text-shadow', 'none');
     await expect(page.locator('.rubber-segment__item').first()).toHaveCSS('font-size', width <= 700 ? '13px' : '14px');
@@ -109,7 +109,7 @@ try {
     await page.getByRole('button', { name: 'KR', exact: true }).click();
 
     await page.locator('#projects').scrollIntoViewIfNeeded();
-    await expect(page.locator('#projects')).toHaveCSS('background-color', 'rgb(237, 241, 236)');
+    await expect(page.locator('#projects')).toHaveCSS('background-color', 'rgb(234, 247, 255)');
     await expect(page.locator('#projects')).toHaveCSS('background-image', 'none');
     await expect(page.locator('#projects')).toHaveCSS('padding-top', width <= 700 ? '58px' : '96px');
     await expect(page.locator('#projects h2')).toHaveCSS('font-weight', '650');
@@ -141,7 +141,7 @@ try {
 
     await page.goto(`${url}#/projects/run-a-b`);
     await expect(page.locator('.case-hero h1')).toHaveCSS('font-weight', '650');
-    await expect(page.locator('.case-study')).toHaveCSS('color', 'rgb(28, 33, 30)');
+    await expect(page.locator('.case-study')).toHaveCSS('color', 'rgb(16, 45, 64)');
     await expect(page.locator('.case-topbar')).toHaveCSS('backdrop-filter', 'blur(16px)');
     await expect(page.locator('.case-demo-screen')).toHaveCSS('backdrop-filter', 'none');
     await expect(page.locator('.case-demo-screen')).toHaveCSS('background-color', 'rgba(255, 255, 255, 0.95)');

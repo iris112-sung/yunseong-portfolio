@@ -15,20 +15,18 @@ export const projectDetails = {
       ['Scope and evidence', 'My role covered planning, model fine-tuning and team leadership. The application stack describes the team system, not sole ownership. No unverified accuracy or production-impact metrics are claimed.']
     ]
   },
-  Reply: {
+  'Dual-Brain': {
     ko: [
-      ['문제 정의', '유해한 댓글을 무조건 삭제하면 원래 대화의 의미까지 사라질 수 있다는 문제에서 출발했습니다. 표현의 공격성을 낮추면서 문맥을 남기는 유튜브 댓글 순화 서비스를 기획했습니다.'],
-      ['서비스 흐름', '브라우저 확장 프로그램이 댓글을 감지하고, AI API가 유해 표현을 판별한 뒤 문맥을 보존하는 표현으로 순화하는 흐름입니다.'],
-      ['직접 담당한 작업', 'AI를 어디에 활용할지와 사용자가 순화된 댓글을 접하는 서비스 흐름을 기획했습니다. 프로젝트의 문제·접근 방식·활용 시나리오를 정리해 발표에 참여했습니다.'],
-      ['기술 구성', '팀의 기술 구성은 JavaScript·HTML 기반 브라우저 확장과 Python·OpenAI API·AWS입니다. AI API를 활용한 표현 판별과 재작성 시나리오를 서비스 기획에 연결했습니다.'],
-      ['기여 범위', '개인 역할은 기획과 발표입니다. 확장 프로그램·AI 처리·인프라 전체를 직접 구현한 것으로 표현하지 않으며, 검증되지 않은 유해 표현 탐지 정확도를 제시하지 않습니다.']
+      ['비교 조건', '기본 단일 에이전트(A)에 프로젝트 메모리를 추가한 조건(B)을 두고, 같은 메모리로 한 에이전트가 순차 검토하는 조건(C)과 두 에이전트가 독립 검토하는 조건(D)을 비교했습니다.'],
+      ['예산 설정', '시간 상한을 고정하고 토큰 상한을 1배, 1.5배, 2배로 바꿨습니다. 기준 상한은 단일 세션 13만 토큰, 다중 세션 32만 토큰으로, 같은 배수가 같은 절대 예산을 뜻하지는 않습니다.'],
+      ['평가 기준', '실행을 끝낸 과제와 채점을 통과한 과제를 따로 집계했습니다. 두 지표 모두 분모는 전체 13개 과제입니다.'],
+      ['후속 실험', '검토 항목을 마지막에 다시 확인하는 D+를 추가했습니다. 후속 실험에서 D와 D+는 각각 13개 중 10개를 통과했고 검토 의견 반영도 각각 20건 중 15건이었습니다.']
     ],
     en: [
-      ['Problem', 'Deleting harmful comments can also remove the meaning of a conversation. Reply explores reducing hostile language while retaining the context of YouTube comments.'],
-      ['Service flow', 'A browser extension detects comments → an AI API identifies harmful language → the text is rewritten to preserve context.'],
-      ['My contribution', 'Planned AI use cases and the user-facing workflow. Helped explain the problem, approach and service scenarios through the project presentation.'],
-      ['Team stack', 'JavaScript and HTML for the extension, with Python, OpenAI API and AWS in the overall service architecture.'],
-      ['Scope', 'My contribution was planning and presentation, not end-to-end implementation of the extension or infrastructure. No unverified detection metrics are claimed.']
+      ['Conditions', 'A was the baseline. B added project memory. With the same memory, C reviewed design and code sequentially in one context; D delegated both reviews to independent contexts.'],
+      ['Budgets', 'With a fixed time limit, I used 1×, 1.5× and 2× token caps. The baseline was 130,000 tokens for single sessions and 320,000 for multi-session runs. Equal multipliers do not imply equal caps.'],
+      ['Scoring', 'I counted completed tasks separately from submissions that passed grading. Both metrics use all 13 tasks as the denominator.'],
+      ['Follow-up', 'D+ added a final checklist. In the follow-up, D and D+ each passed 10 of 13 tasks and incorporated 15 of 20 review items.']
     ]
   },
   Speaki: {

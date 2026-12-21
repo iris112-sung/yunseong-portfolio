@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { motion, transform, useScroll, useTransform } from 'motion/react';
 import { projects } from '../projects';
 
-const openingProjects = ['speaki', 'run-a-b', 'reply'].map(slug => projects.find(project => project.slug === slug));
+const openingProjects = ['speaki', 'run-a-b', 'dual-brain'].map(slug => projects.find(project => project.slug === slug));
 
 const brandExit = 0.28;
 const brandFade = transform([0.08, brandExit], [1, 0]);

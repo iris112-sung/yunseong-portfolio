@@ -2,7 +2,7 @@ const copy = (ko, en) => ({ ko, en });
 
 export const projectCaseStudies = {
   'run-a-b': {
-    accent: '#7350ad', wash: '#eeebf7',
+    accent: '#006da5', wash: '#e6f6ff',
     status: copy('기획 · LLM 파인튜닝', 'Planning · LLM fine-tuning'),
     period: copy('정책 분석 서비스', 'Policy analysis service'),
     premise: copy('공고를 찾는 일에서,\n내 사업의 가능성을 읽는 일로.', 'From finding a notice\nto understanding an opportunity.'),
@@ -26,33 +26,32 @@ export const projectCaseStudies = {
     takeaway: copy('좋은 정책 AI는 답을 길게 쓰기보다, 판단할 근거를 남겨야 합니다.', 'A useful policy AI should leave a basis for judgment, not just a longer answer.'),
     next: copy(['추천 조건과 원문 근거의 일치 여부 평가', '예외·제외 조건을 포함한 테스트 사례 정리', '리포트에서 원문으로 돌아가는 검토 흐름 구체화'], ['Evaluate consistency between recommendations and source evidence', 'Build cases covering exceptions and exclusions', 'Refine the review path from a report back to the source'])
   },
-  reply: {
-    accent: '#367462', wash: '#e8f1ed',
-    status: copy('서비스 기획 · 발표', 'Service planning · Presentation'),
-    period: copy('브라우저 확장 서비스', 'Browser extension concept'),
-    premise: copy('표현은 부드럽게.\n대화의 의미는 그대로.', 'Softer words.\nThe same conversation.'),
-    intro: copy('불편한 댓글을 지우는 것만이 유일한 방법일까요? Reply는 유튜브 댓글의 공격적인 표현을 낮추면서, 사용자가 말하려던 맥락은 남길 수 있을지에서 출발했습니다.', 'Is deleting a difficult comment the only option? Reply started with a question: can hostile wording be softened while preserving what the person was trying to say?'),
-    question: copy('유해 표현을 줄이면서, 원래 의견을 남길 수 있을까?', 'Can we reduce harm without erasing the original opinion?'),
-    answer: copy('브라우저에서 댓글을 감지하고 AI가 표현을 판별·순화하는 흐름을 기획했습니다. 제 역할은 AI 활용 시나리오와 사용자 경험을 정리하고 프로젝트의 접근 방식을 발표하는 일이었습니다.', 'Planned a flow in which a browser extension detects comments and an AI API identifies and rewrites harmful wording. My contribution was defining the AI use cases, user workflow and project presentation.'),
+  'dual-brain': {
+    accent: '#006eaa', wash: '#e5f5ff',
+    status: copy('논문 연구 준비 중', 'Research in progress'),
+    period: copy('2026.11 · 예비 실험', 'Nov 2026 · Pilot study'),
+    premise: copy('끝낸 과제가 많으면, 채점도 더 많이 통과할까?', 'Does finishing more tasks mean passing more tests?'),
+    intro: copy('토큰 상한을 두 배로 늘리자 독립 검토 구성은 13개 과제를 모두 끝냈습니다. 하지만 채점을 통과한 과제는 7개였습니다. 한 에이전트가 두 관점에서 검토했을 때는 12개를 끝내고 10개를 통과했습니다.', 'At twice the baseline cap, independent reviewers finished all 13 tasks but passed 7. A single agent reviewing both perspectives finished 12 and passed 10.'),
+    question: copy('검토에서 찾은 문제는 최종 답변에 반영됐을까?', 'Did the findings reach the final answer?'),
+    answer: copy('검토자가 발견한 내용과 최종 답변을 항목별로 대조했습니다. 검토를 나누는 방식뿐 아니라 검토 결과를 종합하는 과정도 따로 살펴볼 필요가 있었습니다.', 'I compared each finding with the final response to separate review quality from how findings were integrated.'),
     flow: [
-      { title: copy('댓글 감지', 'Detect'), body: copy('브라우저 확장 프로그램에서 댓글을 받아옵니다.', 'A browser extension detects the comment.') },
-      { title: copy('표현 판별', 'Assess'), body: copy('AI API를 활용해 유해 표현을 판별하는 시나리오입니다.', 'An AI API assesses potentially harmful language.') },
-      { title: copy('맥락을 남긴 순화', 'Rewrite'), body: copy('의견을 유지하며 공격적인 표현을 바꾸는 방향입니다.', 'The concept rewrites hostile wording while preserving the opinion.') }
+      { title: copy('1배', '1×'), body: copy('두 구성 모두 5개를 끝냈고, 그 5개가 모두 채점을 통과했습니다.', 'Both completed five tasks and passed all five.') },
+      { title: copy('1.5배', '1.5×'), body: copy('완료한 과제는 각각 10개로 같았지만 순차 검토는 9개, 독립 검토는 7개를 통과했습니다.', 'Both finished ten; sequential review passed nine and independent review passed seven.') },
+      { title: copy('2배', '2×'), body: copy('독립 검토는 13개를 모두 끝냈지만 통과 건수는 7개로 그대로였습니다.', 'Independent review completed all thirteen but still passed seven.') }
     ],
     issues: [
-      { kind: copy('기획 이슈', 'Planning consideration'), title: copy('순화가 의견까지 바꿔버리지 않도록', 'Keeping a rewrite from changing the opinion'), problem: copy('공격성을 낮추는 과정에서 비판의 대상이나 이유가 달라지면 원래 대화가 왜곡됩니다.', 'Reducing hostility can distort a conversation if the target or reason for criticism changes.'), decision: copy('서비스의 핵심 목표를 삭제가 아닌 문맥 보존형 순화로 정의하고, 발표에서도 이 차이를 중심에 두었습니다.', 'Defined context-preserving rewriting, rather than deletion, as the service goal and the central point of the presentation.'), result: copy('기획에 반영한 기준입니다. 원문 대비 의미 보존 여부에 대한 정량 검증은 아직 기록되지 않았습니다.', 'This criterion is reflected in the concept. Quantitative validation of meaning preservation is not available.') },
-      { kind: copy('검증 과제', 'Validation task'), title: copy('단어 하나만 보고 유해성을 판단하지 않기', 'Looking beyond a single word'), problem: copy('인용·반어·문맥에 따라 같은 표현도 다르게 해석될 수 있습니다.', 'Quotation, irony and context can change how the same expression should be interpreted.'), decision: copy('단순한 금칙어 일치와 AI 기반 문맥 판별의 차이를 검토하고, 문맥별 사례가 필요하다는 점을 정리했습니다.', 'Considered the distinction between keyword matching and contextual assessment, and the need for contextual examples.'), result: copy('오탐·미탐과 표현 보존을 함께 검토할 후속 평가 과제입니다. 탐지 정확도 수치를 임의로 제시하지 않습니다.', 'False positives, false negatives and meaning preservation need a joint evaluation. No detection-accuracy figures are invented.') },
-      { kind: copy('기여 범위', 'Contribution scope'), title: copy('팀의 구현과 개인의 역할을 구분하기', 'Distinguishing the team system from my role'), problem: copy('팀의 전체 기술 구성이 개인의 전체 구현 경험으로 읽히지 않아야 합니다.', 'The overall team stack should not imply sole implementation ownership.'), decision: copy('JavaScript·HTML·Python·OpenAI API·AWS는 팀의 구성으로, 개인 기여는 기획과 발표로 구분했습니다.', 'The team stack includes JavaScript, HTML, Python, OpenAI API and AWS. My contribution was planning and presentation.'), result: copy('서비스 흐름과 의사결정을 설명하는 기획 중심의 프로젝트 기록입니다.', 'This case study focuses on the service workflow and planning decisions.') }
+      { kind: copy('평가 기준', 'Scoring'), title: copy('완료와 성공을 따로 집계하기', 'Separating completion from success'), problem: copy('완료한 과제만 보면 1배에서 두 구성 모두 통과율이 100%입니다.', 'Both configurations passed 100% of completed tasks at 1×.'), decision: copy('미완료 과제를 포함해 전체 13개를 분모로 삼았습니다.', 'I kept all 13 tasks in the denominator.'), result: copy('실제로 해결한 과제는 각각 5개라는 점이 드러났습니다.', 'Each configuration solved just five tasks.') },
+      { kind: copy('재현성', 'Reproducibility'), title: copy('한 번의 결과로 우열을 정하지 않기', 'Avoiding a ranking from one run'), problem: copy('같은 구성도 실행에 따라 통과 건수가 달라졌습니다.', 'Pass counts varied between runs.'), decision: copy('반복 과제의 결과와 후속 실험을 예산별 비교와 분리했습니다.', 'I reported repeated tasks and follow-up runs separately.'), result: copy('현재 수치는 예비 관찰이며 검토 방식의 일반적인 우위를 뜻하지 않습니다.', 'These pilot results do not establish general superiority.') }
     ],
     benchmarks: [
-      { name: 'YouTube 댓글 관리', url: 'https://support.google.com/youtube/answer/9483359?hl=ko', observation: copy('부적절할 수 있는 댓글을 보류하고 검토하는 관리 옵션을 제공합니다.', 'Provides moderation options that hold potentially inappropriate comments for review.'), lesson: copy('댓글의 노출을 관리하는 접근과 표현을 다시 쓰는 접근을 구분해 서비스 목표를 정의합니다.', 'Distinguish controlling visibility from rewriting language when defining the service goal.') },
-      { name: 'Perspective API', url: 'https://developers.perspectiveapi.com/s/about-the-api-attributes-and-languages?language=en_US', observation: copy('댓글의 유해성 등 속성을 점수로 평가하는 API의 공개 문서.', 'Public API documentation describing scores for attributes such as toxicity.'), lesson: copy('유해성 판별과 문장 재작성은 서로 다른 단계이며, 의미 보존도 별도로 평가해야 합니다.', 'Assessment and rewriting are separate stages; meaning preservation also needs its own evaluation.') }
+      {name:'AI Agents That Matter', url:'https://arxiv.org/abs/2407.01502', observation:copy('정확도와 비용을 함께 비교합니다.', 'Evaluates accuracy alongside cost.'), lesson:copy('채점 통과 건수와 토큰 사용량을 함께 기록했습니다.', 'Track passes and token use together.')},
+      {name:'Towards a Science of Scaling Agent Systems', url:'https://arxiv.org/abs/2512.08296', observation:copy('에이전트 조율 구조에 따른 성능 차이를 분석합니다.', 'Examines how coordination affects performance.'), lesson:copy('검토 기준을 유지하고 역할을 나누는 방식을 바꿨습니다.', 'Keep review criteria fixed while varying delegation.')}
     ],
-    takeaway: copy('안전한 대화 경험은 무엇을 지울지뿐 아니라, 무엇을 남길지에서 시작합니다.', 'A safer conversation starts with deciding what to preserve as well as what to remove.'),
-    next: copy(['원문·순화문 쌍으로 의미 보존 평가 기준 정리', '인용·반어·복합 문맥의 예외 사례 수집', '사용자가 순화 결과를 신뢰할 수 있는 표시 방식 검토'], ['Define meaning-preservation criteria for original/rewrite pairs', 'Collect cases involving quotations, irony and mixed context', 'Review how to communicate rewritten content to users'])
+    takeaway: copy('더 많은 과제를 끝내는 조건과 더 많은 정답을 내는 조건은 달랐습니다.', 'The setup that finished the most tasks did not pass the most.'),
+    next: copy(['과제별 반복 횟수를 늘려 결과의 변동 폭 추정', '동일한 절대 토큰 상한에서 재비교', '검토 의견이 누락되는 단계별 사례 분석'], ['Repeat each task to estimate variability', 'Compare at equal absolute token caps', 'Trace where review findings are lost'])
   },
   speaki: {
-    accent: '#ac4d72', wash: '#f6eaf0',
+    accent: '#007bb4', wash: '#ecf8ff',
     status: copy('개발 진행 중', 'In progress'),
     period: copy('2026.08 ~ 진행 중', 'August 2026–present'),
     premise: copy('터치 대신 목소리로.\n주문이 끝나는 순간까지.', 'From a spoken request\nto a confirmed order.'),

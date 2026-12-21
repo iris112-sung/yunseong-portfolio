@@ -4,9 +4,9 @@ const browser = await chromium.launch({channel:'chrome'});
 const page = await browser.newPage({viewport:{width:1200,height:900},deviceScaleFactor:1});
 await fs.mkdir('public/assets/projects',{recursive:true});
 const covers = [
-  {slug:'run-a-b',name:'Run a B',category:'LLM ENGINEERING',line:'POLICY INTO POSSIBILITY',color:'#bca1ee',ink:'#241631',stack:'PyTorch  /  Transformers  /  LoRA'},
-  {slug:'reply',name:'Reply',category:'AI APPLICATION',line:'MEANING, WITHOUT THE NOISE',color:'#ade1ce',ink:'#132d28',stack:'JavaScript  /  Python  /  OpenAI API'},
-  {slug:'speaki',name:'Speaki',category:'VOICE AI / IN PROGRESS',line:'VOICE ORDERING, FOR EVERYONE',color:'#e9b3cb',ink:'#361c2c',stack:'Python  /  Whisper  /  HTTP API'}
+  {slug:'run-a-b',name:'Run a B',category:'LLM ENGINEERING',line:'POLICY INTO POSSIBILITY',color:'#c7ecff',ink:'#064b76',stack:'PyTorch  /  Transformers  /  LoRA'},
+  {slug:'dual-brain',name:'Dual-Brain',category:'AI RESEARCH / IN PROGRESS',line:'AGENT REVIEW BENCHMARK',color:'#006da6',ink:'#ffffff',stack:'13 tasks  /  4 configurations  /  3 budgets'},
+  {slug:'speaki',name:'Speaki',category:'VOICE AI / IN PROGRESS',line:'VOICE ORDERING, FOR EVERYONE',color:'#77cafa',ink:'#063959',stack:'Python  /  Whisper  /  HTTP API'}
 ];
 for (const [index,cover] of covers.entries()) {
   await page.setContent('<link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/wanteddev/wanted-sans@v1.0.3/packages/wanted-sans/fonts/webfonts/variable/split/WantedSansVariable.min.css"><canvas width="1200" height="900"></canvas><style>body{margin:0}canvas{display:block}</style>',{waitUntil:'networkidle'});
@@ -20,7 +20,7 @@ for (const [index,cover] of covers.entries()) {
     c.globalAlpha=1;c.fillStyle=cover.ink;
     c.font='500 21px "Wanted Sans Variable"';c.fillText(cover.category,64,80);
     c.textAlign='right';c.fillText(`0${index+1} / SELECTED WORK`,1136,80);
-    c.textAlign='left';c.font='800 170px "Wanted Sans Variable"';c.fillText(cover.name,58,460);
+    c.textAlign='left';c.font='800 170px "Wanted Sans Variable"';c.fillText(cover.name,58,460,1080);
     c.font='500 28px "Wanted Sans Variable"';c.fillText(cover.line,64,532);
     c.lineWidth=2;c.beginPath();c.moveTo(64,737);c.lineTo(1136,737);c.stroke();
     c.font='500 22px "Wanted Sans Variable"';c.fillText(cover.stack,64,803);

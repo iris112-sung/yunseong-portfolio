@@ -160,8 +160,8 @@ export default function App() {
           onChange={navigate}
           aria-label={ko ? '페이지 이동' : 'Page navigation'}
           trackColor="#ffffff18"
-          thumbColor="#694b82c7"
-          textColor="#5e526b"
+          thumbColor="#006ca5c7"
+          textColor="#234b63"
           activeTextColor="#ffffff"
           size="lg"
           equalSlots={false}

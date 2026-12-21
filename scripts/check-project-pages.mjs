@@ -23,7 +23,7 @@ try {
   for (const [width, height] of [[1440, 900], [390, 844], [320, 700]]) {
     const page = await context.newPage();
     await page.setViewportSize({ width, height });
-    for (const [slug, name] of [['run-a-b', 'Run a B'], ['reply', 'Reply'], ['speaki', 'Speaki']]) {
+    for (const [slug, name] of [['run-a-b', 'Run a B'], ['dual-brain', 'Dual-Brain'], ['speaki', 'Speaki']]) {
       await page.goto(`${url}#/projects/${slug}`);
       await page.locator('.page-loader').waitFor({ state: 'detached', timeout: 15000 });
       await expect(page.locator('.case-hero h1')).toHaveText(`${name}.`);
