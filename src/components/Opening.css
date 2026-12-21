@@ -1,5 +1,3 @@
-html:has(.opening) { scroll-snap-type: y proximity; }
-.opening, .folio #about { scroll-snap-align: start; scroll-margin-top: -96px; }
 .folio #about { min-height: 100svh; }
 .home-mast.mast { top: calc(100svh + 22px); }
 .home-mast .dock { transition: opacity .28s, filter .28s; }
@@ -60,7 +58,6 @@ html:has(.opening) { scroll-snap-type: y proximity; }
   .opening-run-a-b .opening-type { font-size: 135px; }
 }
 @media (max-width: 760px) {
-  .opening, .folio #about { scroll-margin-top: -80px; }
   .home-mast.mast { top: calc(100svh + 15px); }
   .opening-top, .opening-mark > span { font-size: 15px; }
   .opening-top { top: 15px; }
@@ -97,6 +94,5 @@ html:has(.opening) { scroll-snap-type: y proximity; }
   .opening-bottom { bottom: 8px; }
 }
 @media (prefers-reduced-motion: reduce) {
-  html:has(.opening) { scroll-snap-type: none; }
   .opening-mark, .home-mast .dock { transition: none; }
 }

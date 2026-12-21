@@ -1,4 +1,4 @@
-html.is-project-page { scroll-padding-top: 0; scroll-snap-type: y proximity; }
+html.is-project-page { scroll-padding-top: 0; }
 .case-study {
   --top: 106px;
   --bottom: 86px;
@@ -254,9 +254,6 @@ html.is-project-page { scroll-padding-top: 0; scroll-snap-type: y proximity; }
   .case-evidence .comparison { min-height: 218px; }
   .case-evidence .scores { gap: 6px; }
   .case-evidence .ticks { margin-top: 4px; }
-}
-@media (prefers-reduced-motion: reduce) {
-  html.is-project-page { scroll-snap-type: none; }
 }
 @media (prefers-reduced-transparency: reduce) {
   .case-topbar::before, .case-pager::before { background: white; }

@@ -44,15 +44,23 @@ function Index({ slug, ko }) {
   const label = index => sections[index][ko ? 1 : 2];
   const href = index => '#/projects/' + slug + '/' + sections[index][0];
   const next = (page + 1) % sections.length;
+  function revisit(event) {
+    // Wheel navigation doesn't change the URL, so a repeated hash won't fire hashchange.
+    const link = event.target.closest('a');
+    if (link?.hash === location.hash && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey) {
+      event.preventDefault();
+      document.getElementById('case-' + link.hash.split('/').at(-1))?.scrollIntoView({ behavior: reduced ? 'instant' : 'smooth' });
+    }
+  }
   return <>
-    <nav className="case-index" ref={nav} aria-label={ko ? '프로젝트 목차' : 'Case study contents'}>
+    <nav className="case-index" onClick={revisit} ref={nav} aria-label={ko ? '프로젝트 목차' : 'Case study contents'}>
     {sections.map(([id, korean, english]) => <a key={id} href={'#/projects/' + slug + '/' + id}
       aria-current={active === id ? 'location' : undefined}>
       {active === id && <motion.span className="dock-thumb" layoutId="case-tab" transition={{duration: reduced ? 0 : .28}}/>}
       <span>{ko ? korean : english}</span>
     </a>)}
     </nav>
-    <div className="case-pager folio-width">
+    <div className="case-pager folio-width" onClick={revisit}>
       <strong>0{page + 1} <span>/ 0{sections.length}</span></strong>
       <div aria-hidden="true"><i style={{width: ((page + 1) / sections.length * 100) + '%'}}/></div>
       {page > 0 && <a href={href(page - 1)} aria-label={label(page - 1)} title={label(page - 1)}><ArrowUp size={17}/></a>}

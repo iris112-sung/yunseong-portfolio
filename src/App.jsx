@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { ArrowUpRight, Search, ArrowLeft, Github } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
+import useScreenScroll from './useScreenScroll';
 import Home from './components/Home';
 import LoadingScreen from './components/LoadingScreen';
 import ProjectCaseStudy from './components/ProjectCaseStudy';
@@ -17,8 +18,7 @@ function scrollToSection(hash, behavior) {
   // Reveal transforms must not shift the section's scroll destination.
   let top = 0;
   for (let element = target; element; element = element.offsetParent) top += element.offsetTop;
-  const padding = hash === '#about' ? 0 : parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  window.scrollTo({ top: Math.max(0, top - padding), behavior });
+  window.scrollTo({ top, behavior });
 }
 
 export default function App() {
@@ -64,6 +64,7 @@ export default function App() {
   }, [isProjectPage]);
   const selectedNav = isBlog ? '#reading' : activeSection;
   const ready = (!isBlog && !isProjectPage) || fontsReady;
+  useScreenScroll(ready && !isBlog, caseProject?.slug, reduced);
   useEffect(() => {
     let active = true;
     document.fonts.ready.then(() => { if (active) setFontsReady(true); });
@@ -79,7 +80,8 @@ export default function App() {
   useEffect(() => {
     document.title = caseProject ? `${caseProject.name} · Yunseong Bae` : article ? `${article.title} · Study Archive` : 'Yunseong Bae · AI Engineer';
     if (!ready) return;
-    const view = isProjectPage ? 'project' : isBlog ? 'archive' : 'portfolio';
+    const view = isProjectPage ? 'project/' + caseProject?.slug : isBlog ? 'archive' : 'portfolio';
+    const sameCase = isProjectPage && positionedView.current === view;
     const samePortfolio = view === 'portfolio' && positionedView.current === 'portfolio';
     // In-page navigation already owns its scroll; do not interrupt it here.
     if (samePortfolio && route !== '#/') return;
@@ -88,7 +90,7 @@ export default function App() {
       if (isProjectPage) {
         const section = route.split('/')[3];
         const target = section ? document.getElementById(`case-${section}`) : null;
-        if (target) target.scrollIntoView({ behavior: 'instant' });
+        if (target) target.scrollIntoView({ behavior: sameCase && !reduced ? 'smooth' : 'instant' });
         else window.scrollTo({ top: 0, behavior: 'instant' });
       } else if (isBlog || route === '#/') window.scrollTo({ top: 0, behavior: samePortfolio && !reduced ? 'smooth' : 'instant' });
       else if (route.startsWith('#')) scrollToSection(route, 'instant');

@@ -14,15 +14,15 @@ export const pilot = [
 export const pilotFindings = [
   {
     ko: ['기본 한도에서는 두 방식 모두 5개 통과', '같은 13개 과제를 두고 한 에이전트가 설계와 코드를 차례로 검토하는 방식과 두 에이전트가 따로 검토하는 방식을 비교했습니다. 두 방식 모두 끝낸 5개는 전부 맞혔습니다.'],
-    en: ['At the base cap, both passed 5 tasks.', 'I compared one agent reviewing design and code in sequence with two reviewing independently. Both setups passed all 5 tasks they finished out of 13.']
+    en: ['At the base cap, both passed 5 tasks.', 'I tested one reviewer against two on 13 tasks. Both setups passed all 5 they finished.']
   },
   {
     ko: ['똑같이 10개를 끝냈지만, 통과는 9개와 7개', '각 구성의 토큰 한도를 1.5배로 늘리자 두 방식 모두 13개 중 10개를 끝냈습니다. 한 에이전트가 설계와 코드를 차례로 검토했을 때 2개를 더 맞혔습니다.'],
-    en: ['Both finished 10 tasks. One passed 9, the other 7.', 'At 1.5× each setup’s base token cap, both finished 10 of 13 tasks. One agent reviewing design and code in sequence passed 2 more than two independent reviewers.']
+    en: ['Both finished 10 tasks. One passed 9, the other 7.', 'At 1.5× their base caps, one reviewer passed 9 tasks and two reviewers passed 7.']
   },
   {
     ko: ['혼자 검토한 AI가 3개 더 맞혔습니다.', '같은 13개 과제를 주고 완료와 통과를 따로 셌습니다. 각 구성의 토큰 한도를 2배로 뒀을 때, 순차 검토는 10개, 독립 검토는 7개를 맞혔습니다.'],
-    en: ['Two reviewers finished all 13 tasks but passed 3 fewer.', 'I tested whether splitting design and code review helped AI agents. At twice each setup’s base token cap, sequential review passed 10 of 13 tasks; independent review passed 7.']
+    en: ['One reviewer passed 3 more tasks.', 'I doubled each token cap. Sequential review passed 10 of 13 tasks, independent review 7.']
   }
 ];
 
@@ -30,10 +30,10 @@ export const findings = {
   'dual-brain': pilotFindings[2],
   speaki: {
     ko: ['Whisper 3종 중 사투리에 강한 모델은?', '같은 주문 음성을 base, small, medium에 들려봤습니다. 테스트한 사투리 샘플에서는 medium이 비교적 안정적이었습니다.'],
-    en: ['I tested 3 Whisper models on regional accents.', 'I compared base, small and medium on the same spoken orders. Medium was the most consistent on our dialect samples.']
+    en: ['I tested 3 Whisper models on regional accents.', 'I tested identical orders on base, small and medium. Medium was steadier on dialect samples.']
   },
   'run-a-b': {
     ko: ['공고 탐색부터 맞춤 리포트까지 3단계', '공고를 찾고 원문 조건을 분석한 뒤 추천 근거를 리포트로 보여주도록 기획했습니다. 모델 학습은 LoRA로 진행했습니다.'],
-    en: ['A 3-step path from policy notice to tailored report.', 'I linked discovery, source analysis and recommendations. I led the team and fine-tuned the model with LoRA.']
+    en: ['A 3-step path from policy notice to tailored report.', 'I linked search, source analysis and reports, and fine-tuned the model with LoRA.']
   }
 };
