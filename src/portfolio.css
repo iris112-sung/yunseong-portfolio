@@ -3,6 +3,9 @@
   --sub: #515a66;
   --blue: #006cea;
   --rule: #dbe0e6;
+  --mist: #e8edf3a8;
+  --edge: inset 0 1px 1px #ffffffed, inset 0 -1px 2px #52657a14, 0 0 0 1px #273a5017;
+  --raised: inset 0 1px 1px white, 0 1px 3px #202c3a21, 0 3px 9px #27364a0d;
 }
 html:not(.is-project-page) { scroll-padding-top: 96px; }
 .app-shell { color: var(--ink); }
@@ -31,7 +34,7 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
 .mast-end { grid-column: 3; justify-self: end; gap: 8px; }
 .mast-end :is(a,button) { font-size: 15px; font-weight: 650; width: 40px; height: 40px; }
 .mast-end :is(a,button):hover, .folio a:hover { color: var(--blue); }
-.mast .dock, .voice span {
+.mast .dock, .voice span, .view-options {
   position: relative;
   inset: auto;
   display: flex;
@@ -39,13 +42,14 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
   flex-direction: row;
   gap: 0;
   padding: 5px;
-  background: #ffffffe0;
+  background: var(--mist);
   border: 1px solid white;
   border-radius: 50px;
-  backdrop-filter: blur(22px) saturate(165%);
-  box-shadow: 0 0 0 1px #001a4010, 0 5px 23px #10274b12, inset 0 -2px 4px #173e7806;
+  -webkit-backdrop-filter: blur(24px) saturate(140%);
+  backdrop-filter: blur(24px) saturate(140%);
+  box-shadow: var(--edge), 0 6px 22px #33445b0d;
 }
-.mast .dock { position: fixed; inset: 22px auto auto 50%; transform: translateX(-50%); }
+.mast .dock { position: fixed; inset: 22px auto auto 50%; transform: translateX(-50%); background: #eef2f7cf; }
 .mast .dock a {
   position: relative;
   padding: 9px 21px;
@@ -58,7 +62,7 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
 }
 .mast .dock a:hover, .mast .dock a[aria-current] { color: #0055bf; }
 .dock a span { position: relative; }
-.dock .dock-thumb { position: absolute; inset: 0; background: #037fff1a; border-radius: 40px; }
+.dock .dock-thumb { position: absolute; inset: 0; background: #ffffffdb; box-shadow: var(--raised); border-radius: 40px; }
 .signature {
   position: relative;
   display: flex;
@@ -101,10 +105,11 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
 .band-title { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 24px; }
 .folio h2 { font: 600 40px/1.15 var(--font-emphasis); }
 .folio sup { margin-left: 9px; font-size: 16px; vertical-align: top; line-height: 1.6; }
-.view-options { gap: 3px; }
+.view-options { gap: 2px; padding: 3px; border-radius: 32px; }
 .view-options button, .comparison button { border-radius: 30px; }
-.view-options button { display: grid; place-items: center; width: 40px; height: 40px; color: #707782; }
-.view-options button:hover, .view-options button[aria-pressed=true] { background: #eff2f6; color: var(--ink); }
+.view-options button { display: grid; place-items: center; width: 38px; height: 36px; color: #555e69; }
+.view-options button:hover { background: #ffffff75; }
+.view-options button[aria-pressed=true] { background: #ffffffed; color: var(--ink); box-shadow: var(--raised); }
 .work-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 64px 40px; }
 .work-piece { position: relative; }
 .work-grid .work-piece:first-child { grid-column: 1/-1; display: grid; grid-template-columns: 1.23fr 1fr; gap: 6%; align-items: center; }
@@ -133,10 +138,10 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
 }
 .comparison figcaption, .score { display: flex; align-items: center; gap: 10px; font-size: 16px; font-weight: 550; }
 .comparison figcaption { justify-content: space-between; }
-.comparison [role=group] { position: relative; z-index: 2; background: #ffffff15; padding: 3px; border-radius: 32px; }
+.comparison [role=group] { position: relative; z-index: 2; background: #bdcee51c; box-shadow: inset 0 1px 1px #ffffff25, 0 0 0 1px #ffffff25; padding: 3px; border-radius: 32px; }
 .comparison button { width: 52px; height: 33px; font-size: 15px; color: #cdd5e3; }
 .comparison button:hover { background: #ffffff17; }
-.comparison button[aria-pressed=true] { background: white; color: #10141c; }
+.comparison button[aria-pressed=true] { background: #e3effff2; box-shadow: var(--raised); color: #10141c; }
 .scores { display: grid; gap: 20px; font-variant-numeric: tabular-nums; }
 .score small, .comparison p { font-size: 14px; color: #aeb7c7; }
 .score b { margin-left: auto; font-size: 32px; line-height: 1.25; }
@@ -288,6 +293,12 @@ html:not(.is-project-page) { scroll-padding-top: 96px; }
   .signature .wave { height: 182px; }
   .folio h2 { font-size: 23px; }
   .folio-width { width: calc(100% - 34px); }
+}
+@media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
+  .mast .dock, .view-options { background: #edf1f5; backdrop-filter: none; }
+  .dock .dock-thumb, .view-options button[aria-pressed=true] { background: white; outline: 1px solid #667382; }
+  .voice span { background: #005bbb; }
+  .comparison [role=group] { background: #29303b; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
