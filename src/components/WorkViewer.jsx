@@ -65,7 +65,7 @@ function ProjectVisual({ slug, ko }) {
 }
 
 function projectLabel(project, ko) {
-  return ko ? `${project.name} 자세히 보기 (새 탭)` : `View ${project.name} (opens in a new tab)`;
+  return ko ? `${project.name} 자세히 보기` : `View ${project.name}`;
 }
 
 export default function WorkViewer({ lang, reduced, indexMode }) {
@@ -124,7 +124,7 @@ export default function WorkViewer({ lang, reduced, indexMode }) {
     <h1>{ko ? '프로젝트 목록' : 'Project index'}</h1>
     <ul>
       {projects.map(project => <li key={project.slug}>
-        <a href={`#/projects/${project.slug}`} target="_blank" rel="noopener noreferrer" aria-label={projectLabel(project, ko)}>
+        <a href={`#/projects/${project.slug}`} aria-label={projectLabel(project, ko)}>
           <span className="work-index-name">{project.name}</span>
           <span>{summaries[project.slug][ko ? 0 : 1]}</span>
           <ArrowUpRight size={19} aria-hidden="true" />
@@ -137,7 +137,7 @@ export default function WorkViewer({ lang, reduced, indexMode }) {
     <h1 className="sr-only" id="work-heading">{ko ? '배윤성의 프로젝트' : 'Projects by Yunseong Bae'}</h1>
     <ul className="work-rail" ref={railRef}>
       {projects.map((project, index) => <li key={project.slug} className="work-slide" data-current={current === index}>
-        <a href={`#/projects/${project.slug}`} target="_blank" rel="noopener noreferrer"
+        <a href={`#/projects/${project.slug}`}
           aria-label={projectLabel(project, ko)} onKeyDown={event => {
             const rail = railRef.current;
             if (rail.scrollWidth <= rail.clientWidth || !['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;

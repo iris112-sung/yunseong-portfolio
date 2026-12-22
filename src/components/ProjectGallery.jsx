@@ -28,7 +28,7 @@ export default function ProjectGallery({ projects, lang, reduced }) {
     <div className="gallery-canvas">
       {webgl === false ? fallback : webgl === null ? null : <CarouselBoundary fallback={fallback}>
       <Suspense fallback={<div className="gallery-loading"><LatticeLoader label={ko ? '프로젝트 로딩' : 'Loading projects'} showTimer={false} color="#006da6"/></div>}>
-        <FlexCarousel items={items} controlRef={control} intro={reduced ? 'fade' : 'rise'} preset="ribbon" cardHeight={0.78} gap={28} radius={8} fit="landscape" bend={reduced ? 0 : 0.14} dispersion={0.06} squeeze={0.08} captions={false} captureWheel={false} focusOnClick={false} onChange={setActive} onSelect={index => window.open(`#/projects/${projects[index].slug}`, '_blank', 'noopener,noreferrer')}/>
+        <FlexCarousel items={items} controlRef={control} intro={reduced ? 'fade' : 'rise'} preset="ribbon" cardHeight={0.78} gap={28} radius={8} fit="landscape" bend={reduced ? 0 : 0.14} dispersion={0.06} squeeze={0.08} captions={false} captureWheel={false} focusOnClick={false} onChange={setActive} onSelect={index => location.assign(`#/projects/${projects[index].slug}`)}/>
       </Suspense>
       </CarouselBoundary>}
     </div>
@@ -40,7 +40,7 @@ export default function ProjectGallery({ projects, lang, reduced }) {
       <div className="gallery-arrows"><button className="icon-button" onClick={()=>select(active-1)} aria-label={ko ? '이전 프로젝트' : 'Previous project'} title={ko ? '이전 프로젝트' : 'Previous project'}><ArrowLeft size={19}/></button><span>{String(active+1).padStart(2,'0')} / 03</span><button className="icon-button" onClick={()=>select(active+1)} aria-label={ko ? '다음 프로젝트' : 'Next project'} title={ko ? '다음 프로젝트' : 'Next project'}><ArrowRight size={19}/></button></div>
     </div>
     <div className="selected-project" id="project-panel" role="tabpanel" aria-labelledby={`project-tab-${active}`}>
-      <div className="selected-project-summary"><p className="eyebrow">{current.type}</p><h3>{current[lang][0]}</h3><p>{current[lang][1]}</p><a className="project-detail-button" href={`#/projects/${current.slug}`} target="_blank" rel="noopener noreferrer" aria-label={ko ? `${current.name} 자세히 보기 (새 탭)` : `View ${current.name} (opens in a new tab)`}>{ko ? '자세히 보기' : 'View project'}<ArrowUpRight size={18}/></a></div>
+      <div className="selected-project-summary"><p className="eyebrow">{current.type}</p><h3>{current[lang][0]}</h3><p>{current[lang][1]}</p><a className="project-detail-button" href={`#/projects/${current.slug}`} aria-label={ko ? `${current.name} 자세히 보기` : `View ${current.name}`}>{ko ? '자세히 보기' : 'View project'}<ArrowUpRight size={18}/></a></div>
     </div>
   </>;
 }

@@ -1,16 +1,22 @@
-import { useState } from 'react';
 import { motion, useReducedMotion, useSpring } from 'motion/react';
-import { ArrowUpRight, ArrowUp, LayoutGrid, List } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, ArrowUp, LayoutGrid, List } from 'lucide-react';
 import { projects, findings, pilotFindings } from '../projects';
 import { briefs } from '../caseBriefs';
 import IntroExperience from './IntroExperience';
 import { Comparison, Voice, Policy } from './ProjectArt';
 
-function Work({ lang }) {
-  const [cap, setCap] = useState(2);
-  const [list, setList] = useState(false);
+function rememberSection(event) {
+  if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+  const link = event.target.closest('a[href^="#/"]');
+  if (!link) return;
+  // Wheel navigation can leave the URL pointing at a different home section.
+  const hash = '#' + event.currentTarget.id;
+  if (location.hash !== hash) history.replaceState(history.state, '', hash);
+}
+
+function Work({ lang, cap, setCap, list, setList }) {
   const ko = lang === 'ko';
-  return <section id="projects" className="folio-width">
+  return <section id="projects" className="folio-width" onClick={rememberSection}>
     <div className="band-title">
       <h2>Selected work<sup>{String(projects.length).padStart(2, "0")}</sup></h2>
       <div className="view-options" role="group" aria-label={ko ? '보기 방식' : 'View'}>
@@ -28,8 +34,8 @@ function Work({ lang }) {
           {!list && (research ? <Comparison ko={ko} cap={cap} setCap={setCap}/> : slug === 'speaki' ? <Voice ko={ko}/> :
             <Policy ko={ko}/>)}
           <div className="piece-body">
-            <a className="piece-link" href={'#/projects/' + slug} target="_blank" rel="noopener noreferrer">
-              <h3>{name}</h3><ArrowUpRight aria-hidden="true"/>
+            <a className="piece-link" href={'#/projects/' + slug}>
+              <h3>{name}</h3><ArrowRight aria-hidden="true"/>
             </a>
             <p className="piece-topic">{project[lang][0]}{research && <span>{ko ? ' · 논문 준비 중' : ' · Pilot'}</span>}</p>
             <p className="piece-head">{headline}</p>
@@ -44,7 +50,7 @@ function Work({ lang }) {
   </section>;
 }
 
-export default function Home({ lang, reviews, reviewLink }) {
+export default function Home({ lang, reviews, reviewLink, workView }) {
   const ko = lang === 'ko';
   const reduced = useReducedMotion();
   const drift = useSpring(0, { stiffness: 72, damping: 19 });
@@ -70,11 +76,11 @@ export default function Home({ lang, reviews, reviewLink }) {
         </div>
       </div>
     </section>
-    <Work lang={lang}/>
-    <section id="reading" className="folio-width">
+    <Work lang={lang} {...workView}/>
+    <section id="reading" className="folio-width" onClick={rememberSection}>
       <div className="band-title">
         <h2>Reading notes</h2>
-        <a href="#/reviews">{ko ? '전체' : 'All'} {reviews.length}<ArrowUpRight size={18}/></a>
+        <a href="#/reviews">{ko ? '전체' : 'All'} {reviews.length}<ArrowRight size={18}/></a>
       </div>
       {reviews.filter(r => !r.draft).slice(0,3).reverse().map(reviewLink)}
       <a className="study-blog" href="https://iris112-sung.github.io/" target="_blank" rel="noopener noreferrer">{ko ? '공부 기록 블로그' : 'Study blog'} <ArrowUpRight size={16}/></a>

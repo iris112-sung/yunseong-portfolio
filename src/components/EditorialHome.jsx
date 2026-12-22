@@ -30,8 +30,8 @@ function ProjectIndex({ lang, reduced }) {
       <div className="folio-work-grid">
         <ul className="folio-project-list">
           {projects.map((item, index) => <li key={item.slug}>
-            <a className="folio-project" href={`#/projects/${item.slug}`} target="_blank" rel="noopener noreferrer"
-              aria-label={ko ? `${item.name} 자세히 보기 (새 탭)` : `View ${item.name} (opens in a new tab)`}
+            <a className="folio-project" href={`#/projects/${item.slug}`}
+              aria-label={ko ? `${item.name} 자세히 보기` : `View ${item.name}`}
               onPointerEnter={() => setPreview(index)} onFocus={() => setPreview(index)} data-preview={preview === index}>
               <span className="folio-project-number folio-meta">{String(index + 1).padStart(2, '0')}</span>
               <img className="folio-inline-cover" src={cover(item)} alt="" loading="lazy" width="1200" height="900" />

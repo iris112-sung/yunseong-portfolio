@@ -14,7 +14,7 @@ Section navigation: `node scripts/check-navigation.mjs`.
 Project case-study verification: `node scripts/check-project-pages.mjs`.
 Set `TEST_URL` to use a different local or deployed base URL.
 
-Project details open in a new tab at `#/projects/run-a-b`, `#/projects/dual-brain`
+Project details open in the same tab at `#/projects/run-a-b`, `#/projects/dual-brain`
 and `#/projects/speaki`. Each page includes a service-flow study, development
 notes, labeled troubleshooting, benchmark sources and next validation steps.
 Section URLs such as `#/projects/speaki/troubleshooting` support direct loading.

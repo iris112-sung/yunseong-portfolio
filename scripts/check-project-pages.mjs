@@ -10,14 +10,30 @@ context.on('page', page => page.on('pageerror', error => errors.push(error.messa
 await fs.mkdir('test-results', { recursive: true });
 try {
   const home = await context.newPage();
-  await home.goto(`${url}#projects`);
+  await home.goto(`${url}#about`);
   await home.locator('.page-loader').waitFor({ state: 'detached', timeout: 15000 });
-  const newPage = home.waitForEvent('popup');
+  await home.locator('#projects').evaluate(el => el.scrollIntoView({behavior: 'instant'}));
+  await home.getByRole('button', { name: '목록 보기' }).click();
   await home.locator('.piece-link[href="#/projects/run-a-b"]').click();
-  const detail = await newPage;
-  await expect(detail.locator('.case-hero h1')).toHaveText('Run a B.');
+  await expect(home.locator('.case-hero h1')).toHaveText('Run a B.');
   assert.equal(await home.locator('dialog').count(), 0);
-  await detail.close();
+  await expect(home.locator('.case-evidence a')).not.toHaveAttribute('target', '_blank');
+  await home.locator('.case-evidence a').click();
+  await expect(home).toHaveURL(/run-a-b-screen\.webp$/);
+  await home.goBack();
+  await expect(home.locator('.case-hero h1')).toHaveText('Run a B.');
+  await home.goBack();
+  await expect(home).toHaveURL(/#projects$/);
+  await expect.poll(() => home.locator('#projects').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
+  await home.getByRole('button', { name: '목록 보기' }).click();
+  await home.locator('.piece-link[href="#/projects/speaki"]').click();
+  await expect(home.locator('.case-hero h1')).toHaveText('Speaki.');
+  await home.goBack();
+  await expect(home.locator('.work-list')).toBeVisible();
+  await home.goForward();
+  await home.locator('.case-topbar .case-return').click();
+  await expect(home.locator('.work-list')).toBeVisible();
+  assert.equal(context.pages().length, 1);
   await home.close();
 
   for (const [width, height] of [[1440, 900], [390, 844], [320, 700]]) {
@@ -88,7 +104,7 @@ try {
     console.log(`PASS ${width}: direct URLs, sections, examples, troubleshooting, languages, project navigation`);
   }
   assert.deepEqual(errors, []);
-  console.log('PASS: project details open in a new tab; no dialogs or runtime exceptions');
+  console.log('PASS: same-tab project, capture, back/forward and list view; no dialogs or runtime exceptions');
 } finally {
   await browser.close();
 }

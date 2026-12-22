@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react';
-import { ArrowUpRight, Search, ArrowLeft, Github } from 'lucide-react';
+import { ArrowRight, Search, ArrowLeft, Github } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import useScreenScroll from './useScreenScroll';
 import Home from './components/Home';
@@ -27,6 +27,8 @@ export default function App() {
   const [opening, setOpening] = useState(true);
   const [activeSection, setActiveSection] = useState('#about');
   const [query, setQuery] = useState('');
+  const [cap, setCap] = useState(2);
+  const [list, setList] = useState(false);
   const [fontsReady, setFontsReady] = useState(false);
   const positionedView = useRef(null);
   const scrollTarget = useRef(null);
@@ -145,7 +147,7 @@ export default function App() {
     };
   }, [ready, isBlog, isProjectPage]);
   const visibleReviews = reviews.filter(r => (r.title + r.body).toLowerCase().includes(query.toLowerCase()));
-  const reviewLink = (r, i) => <a className="review-row" href={`#/reviews/${r.slug}`} key={r.slug}><span className="review-number">{String(i + 1).padStart(2,'0')}</span><div><div className="review-meta">{r.date} <span>{r.draft ? (ko ? '작성 중' : 'In progress') : 'REVIEW'}</span></div><h3>{r.title}</h3></div><ArrowUpRight /></a>;
+  const reviewLink = (r, i) => <a className="review-row" href={`#/reviews/${r.slug}`} key={r.slug}><span className="review-number">{String(i + 1).padStart(2,'0')}</span><div><div className="review-meta">{r.date} <span>{r.draft ? (ko ? '작성 중' : 'In progress') : 'REVIEW'}</span></div><h3>{r.title}</h3></div><ArrowRight /></a>;
   if (isProjectPage) return <><LoadingScreen ready={ready} lang={lang}/><ProjectCaseStudy key={caseProject?.slug || 'not-found'} project={caseProject} projects={projects} lang={lang} setLang={setLang} ready={ready}/></>;
   return <>
     <LoadingScreen ready={ready} lang={lang}/>
@@ -175,9 +177,9 @@ export default function App() {
     </div>
     <motion.main id="main" key={isBlog ? 'archive' : 'portfolio'} initial={reduced ? false : { opacity: 0 }} animate={{ opacity: 1 }} transition={{ duration: reduced ? 0 : 0.2 }}>
     {isBlog ? <div className="archive container">
-      <a className="back" href={article ? '#/reviews' : '#/'}><ArrowLeft size={16}/>{article ? 'Study Archive' : 'Portfolio'}</a>
+      <a className="back" href={article ? '#/reviews' : '#reading'}><ArrowLeft size={16}/>{article ? 'Study Archive' : 'Portfolio'}</a>
       {article ? <><div className="article-heading"><p className="eyebrow">PAPER NOTES / {article.date}</p><h1>{article.title}</h1>{article.draft && <p className="draft-notice">{ko ? '작성 중인 학습 노트입니다. 현재까지 작성한 내용을 기록합니다.' : 'A work-in-progress reading note, preserved as written.'}</p>}</div><Suspense fallback={<p role="status">{ko ? '본문을 불러오고 있습니다.' : 'Loading article…'}</p>}><Paper article={article}/></Suspense></> : <><h1>Study Archive<span className="blue">.</span></h1><label className="search"><Search size={19}/><input value={query} onChange={e => setQuery(e.target.value)} placeholder={ko ? '제목이나 내용으로 검색' : 'Search titles or notes'} aria-label={ko ? '논문 검색' : 'Search papers'}/></label><p className="result-count">{visibleReviews.length} NOTES</p><div>{visibleReviews.map(reviewLink)}</div>{!visibleReviews.length && <p>{ko ? '검색 결과가 없습니다.' : 'No matching notes.'}</p>}</>}
-    </div> : <Home lang={lang} reviews={reviews} reviewLink={reviewLink}/>}
+    </div> : <Home lang={lang} reviews={reviews} reviewLink={reviewLink} workView={{ cap, setCap, list, setList }}/>}
     </motion.main>
     </div>
   </>;

@@ -89,8 +89,8 @@ function Evidence({ project, lang, brief }) {
         <p aria-live="polite">{pilotFindings[cap][lang][0]}</p>
       </> : <>
         {project.slug === 'speaki' ? <Voice ko={ko}/> : <Policy ko={ko} eager/>}
-        <a href={'./assets/projects/' + project.slug + '-screen.webp'} target="_blank" rel="noopener noreferrer">
-          {ko ? '실제 작업 화면 보기' : 'View original screen'}<ArrowUpRight size={16}/>
+        <a href={'./assets/projects/' + project.slug + '-screen.webp'}>
+          {ko ? '실제 작업 화면 보기' : 'View original screen'}<ArrowRight size={16}/>
         </a>
       </>}
     </div>
