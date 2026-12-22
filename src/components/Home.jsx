@@ -74,8 +74,8 @@ export default function Home({ lang, reviews, reviewLink, workView }) {
         <p className="byline">{ko ? '배윤성' : 'Yunseong Bae'} <i/> AI Engineer</p>
         <div className="bio">
           <p>{ko ? '작은 기기에서도 정확한 답을 낼 수 있을까?' : 'Can a smaller device still get the answer right?'}</p>
-          {ko ? '양자화와 추론 최적화를 공부합니다. 모델을 비교할 때는 같은 입력으로 다시 돌려 보고, 어떤 답이 달라졌는지 직접 확인합니다.' :
-            'I study quantization and inference optimization. I replay the same inputs across models and check exactly which answers change.'}
+          {ko ? '양자화와 추론 최적화를 공부하며 같은 입력으로 모델의 답을 비교합니다. 두 프로젝트에서 팀장을 맡아 팀원들과 우선순위를 정하고 역할을 나눴습니다.' :
+            'I study quantization and inference optimization by comparing outputs on identical inputs. I led two project teams, setting priorities and dividing up the work together.'}
         </div>
       </div>
     </section>

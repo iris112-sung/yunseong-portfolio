@@ -320,6 +320,16 @@ html:has(.opening) { scroll-padding-top: 0; }
   .folio h2 { font-size: 23px; }
   .folio-width { width: calc(100% - 34px); }
 }
+@media (max-width: 570px) and (max-height: 680px) {
+  .signature { padding-top: 86px; }
+  .signature .wave { max-height: clamp(110px, 100svh - 442px, 200px); margin-bottom: 8px; }
+}
+@media (min-width: 571px) and (max-height: 540px) {
+  .signature { padding-block: 58px 12px; }
+  .signature h1 { font-size: 46px; }
+  .signature .byline { margin-top: 12px; font-size: 17px; }
+  .signature .bio { max-width: min(58%, 430px); font-size: 15px; line-height: 1.45; }
+}
 @media (prefers-reduced-transparency: reduce), (prefers-contrast: more) {
   .mast .dock, .view-options { background: #edf1f5; backdrop-filter: none; }
   .dock .dock-thumb, .view-options button[aria-pressed=true] { background: white; outline: 1px solid #667382; }
