@@ -1,7 +1,7 @@
 import { useEffect } from 'react';
 
 const GESTURE_GAP = 120;
-const TRIGGER = 18;
+const TRIGGER = 36;
 const ARRIVAL_PAUSE = 260;
 
 export default function useScreenScroll(enabled, slug, reduced) {
