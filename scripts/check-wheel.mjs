@@ -18,7 +18,46 @@ try {
     const start = await page.evaluate(() => scrollY);
     await page.mouse.wheel(0, amount);
     await page.waitForFunction(y => Math.abs(scrollY - y) < 0.5, start + amount, { timeout: 1000 });
+    const distances = await page.evaluate(origin => new Promise(resolve => {
+      const samples = [];
+      function sample() {
+        samples.push(Math.abs(scrollY - origin));
+        if (scrollY === origin || samples.length > 150) resolve(samples);
+        else requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    }), start);
+    expect(distances.at(-1)).toBe(0);
+    expect(new Set(distances).size).toBeGreaterThan(5);
+    expect(distances.every((value, i) => !i || value <= distances[i - 1])).toBe(true);
+  }
+  async function checkReversal() {
+    const start = await page.evaluate(() => scrollY);
+    // Do not discard the part of a reversal that crosses the original boundary.
+    const offset = await page.evaluate(() => {
+      const origin = scrollY;
+      const wheel = deltaY => window.dispatchEvent(new WheelEvent('wheel', { deltaY, cancelable: true }));
+      wheel(-36);
+      wheel(56);
+      return scrollY - origin;
+    });
+    expect(offset).toBe(20);
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(start);
+
+    // Cancel both a single wheel notch and a trackpad snap already in progress.
+    for (const ticks of [[-80], [-40, -40]]) {
+      await page.evaluate(async amounts => {
+        const origin = scrollY;
+        const wheel = deltaY => window.dispatchEvent(new WheelEvent('wheel', { deltaY, cancelable: true }));
+        amounts.forEach(wheel);
+        for (let i = 0; i < 60 && scrollY > origin - 100; i++) {
+          await new Promise(resolve => requestAnimationFrame(resolve));
+        }
+        if (scrollY > origin - 100) throw Error('Upward snap did not start');
+        wheel(48);
+      }, ticks);
+      await expect.poll(() => page.evaluate(() => scrollY)).toBe(start);
+    }
   }
   async function checkHandoff(direction) {
     const distances = await page.evaluate(async sign => {
@@ -57,6 +96,7 @@ try {
     await page.mouse.wheel(0, 90);
     await page.waitForTimeout(500);
     await at(second);
+    await checkReversal();
     await checkHandoff(1);
     await at(third);
     await page.waitForTimeout(320);

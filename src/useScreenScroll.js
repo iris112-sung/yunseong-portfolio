@@ -3,9 +3,11 @@ import { cubicBezier } from 'motion';
 
 const GESTURE_GAP = 120;
 const SNAP_FRACTION = 0.10;
-const RELEASE_DELAY = 220;
+const RELEASE_DELAY = 140;
+const REVERSE_THRESHOLD = 8;
 const ARRIVAL_PAUSE = 260;
 const pull = cubicBezier(0.42, 0, 0, 1);
+const release = cubicBezier(0.25, 0.12, 0.32, 1);
 
 export default function useScreenScroll(enabled, slug, reduced) {
   useEffect(() => {
@@ -17,6 +19,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
     let lastWheel = 0;
     let previous = 0;
     let destination = null;
+    let reverseTravel = 0;
     let snapFrame = null;
     let resumeAt = 0;
     let timeout;
@@ -26,11 +29,17 @@ export default function useScreenScroll(enabled, slug, reduced) {
       document.documentElement.classList.remove('wheel-preview');
     }
 
-    function reset() {
+    function stopMotion() {
       clearTimeout(timeout);
       if (snapFrame !== null) cancelAnimationFrame(snapFrame);
       snapFrame = null;
+      if (destination !== null) window.scrollTo({ top: scrollY, behavior: 'instant' });
       destination = null;
+      reverseTravel = 0;
+    }
+
+    function reset() {
+      stopMotion();
       resumeAt = 0;
       clearPreview();
       previous = 0;
@@ -38,13 +47,10 @@ export default function useScreenScroll(enabled, slug, reduced) {
 
     function finish() {
       if (snapFrame !== null) return;
-      if (preview?.returning && Math.abs(scrollY - preview.start) <= 1) {
-        reset();
-        return;
-      }
       if (destination === null || Math.abs(scrollY - destination) > 2) return;
       clearTimeout(timeout);
       destination = null;
+      reverseTravel = 0;
       clearPreview();
       // Anchor to arrival, not the last wheel event: momentum cannot extend the pause.
       resumeAt = performance.now() + ARRIVAL_PAUSE;
@@ -101,8 +107,17 @@ export default function useScreenScroll(enabled, slug, reduced) {
 
     function returnToStart() {
       preview.returning = true;
-      window.scrollTo({ top: preview.start, behavior: 'smooth' });
-      timeout = setTimeout(reset, 600);
+      const from = scrollY;
+      const distance = preview.start - from;
+      const duration = Math.min(460, 155 + Math.abs(distance));
+      const began = performance.now();
+      function tick(now) {
+        const t = Math.max(0, Math.min(1, (now - began) / duration));
+        window.scrollTo({ top: from + distance * release(t), behavior: 'instant' });
+        if (t < 1) snapFrame = requestAnimationFrame(tick);
+        else reset();
+      }
+      snapFrame = requestAnimationFrame(tick);
     }
 
     function onWheel(event) {
@@ -113,7 +128,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
       finish();
       const now = performance.now();
       const sign = Math.sign(event.deltaY);
-      const amount = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
+      let amount = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
       const reversing = previous * amount < 0;
       const elapsed = now - lastWheel;
       const fresh = !previous || reversing || elapsed > GESTURE_GAP;
@@ -122,8 +137,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
       lastWheel = now;
       previous = amount;
 
-      // Never queue ticks from an ongoing transition or its inertial tail.
-      if (destination !== null || now < resumeAt) {
+      if (now < resumeAt) {
         event.preventDefault();
         return;
       }
@@ -143,18 +157,31 @@ export default function useScreenScroll(enabled, slug, reduced) {
         event.preventDefault();
       }
 
+      if (destination !== null) {
+        // Ignore momentum, but let a deliberate reversal take over mid-snap.
+        reverseTravel = sign === preview.sign ? 0 : reverseTravel + Math.abs(amount);
+        if (reverseTravel < REVERSE_THRESHOLD) return;
+        amount = sign * reverseTravel;
+      }
       clearTimeout(timeout);
-      if (preview.returning) {
+      if (destination !== null || preview.returning) {
+        stopMotion();
         preview.offset = scrollY - preview.start;
         preview.returning = false;
       }
-      const following = preview.offset !== 0;
+      const following = preview.offset !== 0 && sign === preview.sign;
       preview.offset += amount;
-      const travel = preview.sign * preview.offset;
-      if (travel <= 0) {
+      if (preview.sign * preview.offset <= 0) {
+        // Resolve the opposite neighbor at the original boundary, keeping any overshoot.
         window.scrollTo({ top: preview.start, behavior: 'instant' });
-        reset();
-      } else if (travel >= innerHeight * SNAP_FRACTION) {
+        preview.sign = sign;
+        preview.top = targetFor(sign);
+        if (!preview.offset || preview.top === null) {
+          reset();
+          return;
+        }
+      }
+      if (sign === preview.sign && Math.abs(preview.offset) >= innerHeight * SNAP_FRACTION) {
         // Keep direct tracking up to the threshold, including the crossing tick.
         if (following) {
           window.scrollTo({ top: preview.start + preview.sign * innerHeight * SNAP_FRACTION, behavior: 'instant' });
