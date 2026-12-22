@@ -1,9 +1,11 @@
 import { useEffect } from 'react';
+import { cubicBezier } from 'motion';
 
 const GESTURE_GAP = 120;
 const SNAP_FRACTION = 0.10;
 const RELEASE_DELAY = 220;
 const ARRIVAL_PAUSE = 260;
+const pull = cubicBezier(0.42, 0, 0, 1);
 
 export default function useScreenScroll(enabled, slug, reduced) {
   useEffect(() => {
@@ -15,6 +17,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
     let lastWheel = 0;
     let previous = 0;
     let destination = null;
+    let snapFrame = null;
     let resumeAt = 0;
     let timeout;
 
@@ -25,6 +28,8 @@ export default function useScreenScroll(enabled, slug, reduced) {
 
     function reset() {
       clearTimeout(timeout);
+      if (snapFrame !== null) cancelAnimationFrame(snapFrame);
+      snapFrame = null;
       destination = null;
       resumeAt = 0;
       clearPreview();
@@ -32,6 +37,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
     }
 
     function finish() {
+      if (snapFrame !== null) return;
       if (preview?.returning && Math.abs(scrollY - preview.start) <= 1) {
         reset();
         return;
@@ -60,8 +66,31 @@ export default function useScreenScroll(enabled, slug, reduced) {
       return scrollY + (sign < 0 ? target.bottom - innerHeight : target.top);
     }
 
-    function advance(top) {
+    function advance(top, velocity) {
       destination = top;
+      if (velocity && Math.abs(top - scrollY) > 2) {
+        // Native smooth scrolling starts at rest. Match its pull curve but
+        // fade the incoming wheel velocity out over the first quarter.
+        const start = scrollY;
+        const distance = top - start;
+        const duration = Math.min(600, Math.sqrt(Math.abs(distance)) * 16.5);
+        const carryDistance = Math.sign(distance) * Math.min(velocity * duration, Math.abs(distance));
+        const began = document.timeline.currentTime ?? performance.now();
+        function tick(now) {
+          const t = Math.max(0, Math.min(1, (now - began) / duration));
+          const carry = carryDistance * t * Math.max(0, 1 - 4 * t) ** 2;
+          window.scrollTo({ top: start + distance * pull(t) + carry, behavior: 'instant' });
+          if (t < 1) {
+            snapFrame = requestAnimationFrame(tick);
+          } else {
+            snapFrame = null;
+            if (Math.abs(scrollY - top) <= 2) finish();
+            else reset();
+          }
+        }
+        snapFrame = requestAnimationFrame(tick);
+        return;
+      }
       window.scrollTo({ top: destination, behavior: 'smooth' });
       // Also release on interrupted scrolls and browsers without scrollend.
       timeout = setTimeout(() => {
@@ -86,7 +115,8 @@ export default function useScreenScroll(enabled, slug, reduced) {
       const sign = Math.sign(event.deltaY);
       const amount = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
       const reversing = previous * amount < 0;
-      const fresh = !previous || reversing || now - lastWheel > GESTURE_GAP;
+      const elapsed = now - lastWheel;
+      const fresh = !previous || reversing || elapsed > GESTURE_GAP;
       // Trackpads can round the end of a fling to many identical small ticks.
       const decaying = !fresh && Math.abs(amount) <= Math.abs(previous);
       lastWheel = now;
@@ -125,11 +155,11 @@ export default function useScreenScroll(enabled, slug, reduced) {
         window.scrollTo({ top: preview.start, behavior: 'instant' });
         reset();
       } else if (travel >= innerHeight * SNAP_FRACTION) {
-        // Carry the last partial wheel tick into the browser's native snap.
+        // Keep direct tracking up to the threshold, including the crossing tick.
         if (following) {
           window.scrollTo({ top: preview.start + preview.sign * innerHeight * SNAP_FRACTION, behavior: 'instant' });
         }
-        advance(preview.top);
+        advance(preview.top, following ? Math.abs(amount) / Math.max(8, elapsed) : 0);
       } else {
         window.scrollTo({ top: preview.start + preview.offset, behavior: 'instant' });
         timeout = setTimeout(returnToStart, RELEASE_DELAY);
@@ -138,6 +168,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
 
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('scrollend', finish);
+    window.addEventListener('hashchange', reset);
     window.addEventListener('pointerdown', reset);
     window.addEventListener('keydown', reset);
     window.addEventListener('resize', reset);
@@ -145,6 +176,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
       reset();
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('scrollend', finish);
+      window.removeEventListener('hashchange', reset);
       window.removeEventListener('pointerdown', reset);
       window.removeEventListener('keydown', reset);
       window.removeEventListener('resize', reset);

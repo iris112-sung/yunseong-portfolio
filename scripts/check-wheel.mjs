@@ -20,6 +20,25 @@ try {
     await page.waitForFunction(y => Math.abs(scrollY - y) < 0.5, start + amount, { timeout: 1000 });
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(start);
   }
+  async function checkHandoff(direction) {
+    const distances = await page.evaluate(async sign => {
+      const origin = scrollY;
+      const frame = () => new Promise(resolve => requestAnimationFrame(resolve));
+      const wheel = deltaY => window.dispatchEvent(new WheelEvent('wheel', { deltaY: sign * deltaY, cancelable: true }));
+      await frame();
+      wheel(40);
+      await frame();
+      wheel(32);
+      const samples = [sign * (scrollY - origin)];
+      for (let i = 0; i < 3; i++) {
+        await frame();
+        samples.push(sign * (scrollY - origin));
+      }
+      return samples;
+    }, direction);
+    expect(distances[0]).toBe(72);
+    for (let i = 1; i < distances.length; i++) expect(distances[i]).toBeGreaterThan(distances[i - 1]);
+  }
   for (const [hash, first, second, third] of [
     ['', '.opening', '#about', '#projects'],
     ['#/projects/speaki', '#case-overview', '#case-workflow', '#case-build']
@@ -38,9 +57,7 @@ try {
     await page.mouse.wheel(0, 90);
     await page.waitForTimeout(500);
     await at(second);
-    // Crossing the threshold with two smaller ticks advances one screen.
-    await page.mouse.wheel(0, 40);
-    await page.mouse.wheel(0, 32);
+    await checkHandoff(1);
     await at(third);
     await page.waitForTimeout(320);
     console.log('PASS: arrival pause and fresh gesture', first);
@@ -58,7 +75,7 @@ try {
     await at(second);
     await checkPreview(-71);
     await at(second);
-    await page.mouse.wheel(0, -72);
+    await checkHandoff(-1);
     await at(first);
     console.log('PASS: momentum and next gesture', first);
   }
