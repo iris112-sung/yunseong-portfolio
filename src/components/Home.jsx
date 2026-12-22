@@ -37,7 +37,10 @@ function Work({ lang, cap, setCap, list, setList }) {
             <a className="piece-link" href={'#/projects/' + slug}>
               <h3>{name}</h3><ArrowRight aria-hidden="true"/>
             </a>
-            <p className="piece-topic">{project[lang][0]}{research && <span>{ko ? ' · 논문 준비 중' : ' · Pilot'}</span>}</p>
+            <p className="piece-topic">
+              {briefs[slug].teamLead && (ko ? '팀장 · ' : 'Team lead · ')}
+              {project[lang][0]}{research && <span>{ko ? ' · 논문 준비 중' : ' · Pilot'}</span>}
+            </p>
             <p className="piece-head">{headline}</p>
             {!list && <dl className="piece-story">
               <div><dt>{ko ? '시작점' : 'Why'}</dt><dd>{briefs[slug][lang].why}</dd></div>

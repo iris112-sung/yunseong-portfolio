@@ -142,6 +142,7 @@ html.is-project-page { scroll-padding-top: 0; }
 .case-sources a { color: #005bc7; font-size: 17px; }
 .case-sources p:last-child { color: var(--ink); font-weight: 550; }
 .case-sources + small { margin-top: 16px; }
+.case-reflection .lead-reflection { color: var(--blue); font-weight: 600; margin-bottom: 8px; }
 .case-reflection ul { margin: 12px 0 0; padding-left: 20px; }
 .case-reflection li { padding-block: 4px; }
 .case-reflection li::marker { color: var(--blue); }

@@ -139,7 +139,7 @@ html:has(.opening) { scroll-padding-top: 0; }
 .piece-link h3 { font-size: 31px; font-weight: 620; line-height: 1.1; }
 .piece-link svg { width: 33px; height: 33px; stroke-width: 1.6; transition: transform .24s; }
 .piece-link:hover svg { transform: translate(3px, -3px); }
-.piece-topic { margin-top: 7px; font-size: 16px; font-weight: 550; color: #0061cd; }
+.piece-topic { margin-top: 7px; font-size: 16px; font-weight: 550; color: #0061cd; text-wrap: balance; word-break: keep-all; }
 .piece-head { margin-top: 18px; font-weight: 660; font-size: 19px; line-height: 1.42; text-wrap: pretty; }
 .piece-story { margin: 16px 0 0; display: grid; gap: 10px; }
 .piece-story div { display: grid; grid-template-columns: 3.15em 1fr; font-size: 16px; line-height: 1.5; }

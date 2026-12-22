@@ -205,7 +205,10 @@ export default function ProjectCaseStudy({ project, projects, lang, setLang, rea
       </section>
       <section className="case-section folio-width" id="case-learnings">
         <div className="case-reflection">
-        <h2>{study.takeaway[lang]}</h2>
+        <div>
+          {briefs[slug].teamLead && <p className="lead-reflection">{ko ? '팀장으로서 배운 점' : 'What I learned as team lead'}</p>}
+          <h2>{study.takeaway[lang]}</h2>
+        </div>
         <div><h3>{ko ? '다음 검증 과제' : 'What to validate next'}</h3>
           <ul>{study.next[lang].map(item => <li key={item}>{item}</li>)}</ul>
         </div>

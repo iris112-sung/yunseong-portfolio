@@ -1,14 +1,14 @@
 export const projectDetails = {
   'run-a-b': {
     ko: [
-      ['서비스 기획', '팀장으로 공고 탐색부터 원문 분석, 맞춤 리포트까지 소상공인이 신청 여부를 판단하는 과정을 설계했습니다.'],
+      ['서비스 방향 설정', '팀장으로서 신청 자격을 설명하는 데 초점을 맞춰 공고 탐색, 조건 확인, 리포트 작성의 세 단계로 서비스를 설계했습니다.'],
       ['모델 미세 조정', '정책 문서 해석에 맞춰 PyTorch와 Hugging Face Transformers로 LoRA 파인튜닝을 진행했습니다.'],
-      ['추천 검증 기준 수립', '추천 이유를 원문의 지원 조건과 대조하고, 누락된 예외가 없는지 따로 확인하는 기준을 세웠습니다.']
+      ['추천 검토 기준 통일', '팀원들이 같은 기준으로 검토할 수 있도록 원문과의 일치 여부, 출처 표시, 예외 조건 누락을 별도 항목으로 정리했습니다.']
     ],
     en: [
-      ['Plan the service', 'As team lead, I mapped how owners find a notice, read its terms and decide whether to apply.'],
+      ['Set the team’s priorities', 'As team lead, I prioritized explaining eligibility over collecting notices. I mapped three steps: find a notice, check conditions and write a report.'],
       ['Fine-tune the model', 'I applied LoRA with PyTorch and Hugging Face Transformers to adapt the model to policy documents.'],
-      ['Define review criteria', 'I specified how to check the rationale against the source and flag missing exceptions.']
+      ['Define shared review criteria', 'I gave the team three separate checks: whether the reasons match the notice, cite the source and cover exceptions.']
     ]
   },
   'dual-brain': {
@@ -25,12 +25,12 @@ export const projectDetails = {
   },
   speaki: {
     ko: [
-      ['요구사항과 역할 정리', '음성 주문 키오스크를 제안하고 협력사와 요구사항을 맞췄습니다. 팀원별 역할과 9~12월 개발 일정을 정리했습니다.'],
+      ['요구사항 조율과 역할 분담', '팀장으로서 협력사와 음성 주문 요건을 조율했습니다. 이를 바탕으로 팀원별 역할을 나누고 9~12월 개발 일정을 짰습니다.'],
       ['음성 인식 모델 비교', '같은 한국어 주문 녹음을 Whisper base, small, medium에 입력하고 사투리 인식 결과를 비교했습니다.'],
       ['주문 검증 설계', '사용자가 인식 문장과 주문 후보를 확인한 뒤, 서버가 메뉴와 가격, 재고를 대조하도록 설계했습니다.']
     ],
     en: [
-      ['Agree on requirements', 'I proposed a voice kiosk, aligned with our industry partner and assigned roles for the September to December schedule.'],
+      ['Coordinate the team and partner', 'As team lead, I proposed a voice kiosk to our industry partner. I turned the agreed requirements into team roles and a September to December schedule.'],
       ['Compare speech models', 'I replayed the same Korean orders on Whisper base, small and medium and compared their dialect transcripts.'],
       ['Design order checks', 'I separated customer review of the transcript and order from server checks on menu items, prices and stock.']
     ],

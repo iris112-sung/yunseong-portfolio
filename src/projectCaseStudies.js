@@ -35,7 +35,7 @@ export const projectCaseStudies = {
       { name: '기업마당', url: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do', observation: copy('분야별 지원사업 공고를 탐색하는 정책 정보 서비스.', 'A policy-information service for browsing support-program notices.'), lesson: copy('공고를 찾는 경험 다음에, 내 사업과 조건을 비교하는 해석 단계를 연결합니다.', 'Connect notice discovery to an interpretation step that compares conditions with the business.') },
       { name: '소상공인24', url: 'https://www.sbiz24.kr/', observation: copy('소상공인 지원사업 조회와 신청을 한곳에 모은 통합 플랫폼.', 'An integrated platform for discovering and applying to small-business support programs.'), lesson: copy('추천 리포트가 실제 공고 확인과 신청 검토로 이어져야 한다는 기준을 얻습니다.', 'A recommendation report should lead back to the actual notice and application review.') }
     ],
-    takeaway: copy('좋은 정책 AI는 답을 길게 쓰기보다, 판단할 근거를 남겨야 합니다.', 'A useful policy AI should leave a basis for judgment, not just a longer answer.'),
+    takeaway: copy('무엇을 좋은 추천으로 볼지, 팀이 먼저 합의해야 했습니다.', 'Our first task was to agree on what counted as evidence for a recommendation.'),
     next: copy(['추천 조건과 원문 근거의 일치 여부 평가', '예외·제외 조건을 포함한 테스트 사례 정리', '리포트에서 원문으로 돌아가는 검토 흐름 구체화'], ['Evaluate consistency between recommendations and source evidence', 'Build cases covering exceptions and exclusions', 'Refine the review path from a report back to the source'])
   },
   'dual-brain': {
@@ -104,7 +104,7 @@ export const projectCaseStudies = {
       { name: 'CLOVA Speech', url: 'https://guide.ncloud-docs.com/docs/en/clovaspeech-overview', observation: copy('단문·장문·스트리밍 음성 인식과 결과 편집을 제공하는 음성 API 서비스.', 'A speech API service with short-form, long-form and streaming recognition and transcript editing.'), lesson: copy('인식 결과를 수정하고 확인하는 단계를 음성 주문 경험에도 분리해 둡니다.', 'Keep a distinct correction and confirmation step in the voice-ordering experience.') },
       { name: 'Google Cloud Speech-to-Text', url: 'https://docs.cloud.google.com/speech-to-text/docs/overview', observation: copy('음성을 받아 텍스트 전사 결과를 반환하며 여러 요청 방식을 제공합니다.', 'Accepts audio and returns transcriptions through several recognition request types.'), lesson: copy('STT의 출력과 실제 주문의 성공은 다릅니다. 주문 구조화와 DB 검증을 별도 책임으로 둡니다.', 'Transcription output and a successful order are different; structuring and database validation need separate responsibilities.') }
     ],
-    takeaway: copy('모델이 잘 듣는 것보다, 사용자가 틀린 주문을 확정하지 않게 만드는 것이 중요합니다.', 'Preventing an incorrect confirmation matters as much as recognizing speech well.'),
+    takeaway: copy('역할을 나눌 때, 동시에 시작할 수 있는 일부터 찾았습니다.', 'I learned to look for work teammates could start in parallel.'),
     next: copy(['한국어·사투리 음성의 정확도와 추론 시간 정량화', 'faster-whisper·CUDA·FP16과 A4000 16GB 환경 검토', 'RAG / SLM 해석 및 Backend DB 검증 연결', '수정·취소·메뉴 품절을 포함한 주문 시나리오 검증'], ['Quantify accuracy and inference time on Korean/dialect recordings', 'Evaluate faster-whisper, CUDA, FP16 and the A4000 16GB environment', 'Connect RAG/SLM interpretation with backend validation', 'Validate correction, cancellation and unavailable-menu scenarios'])
   }
 };
