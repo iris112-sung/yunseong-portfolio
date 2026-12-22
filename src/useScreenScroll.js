@@ -4,7 +4,6 @@ const GESTURE_GAP = 120;
 const SNAP_FRACTION = 0.10;
 const SNAP_DURATION = 520;
 const RELEASE_DELAY = 220;
-const RETURN_DURATION = 500;
 const ARRIVAL_PAUSE = 260;
 
 export default function useScreenScroll(enabled, slug, reduced) {
@@ -57,10 +56,8 @@ export default function useScreenScroll(enabled, slug, reduced) {
       if (animation) {
         const { start, distance, time, duration, slope, returning } = animation;
         const t = Math.min(1, Math.max(0, (now - time) / duration));
-        // Ease out of rest with zero acceleration on release; keep wheel velocity on a snap.
-        const progress = returning
-          ? t ** 3 * (10 - 15 * t + 6 * t * t)
-          : t * t * (3 - 2 * t) + slope * t * (1 - t) ** 2;
+        // Cubic Hermite: carry the wheel velocity into the snap and arrive at rest.
+        const progress = t * t * (3 - 2 * t) + slope * t * (1 - t) ** 2;
         window.scrollTo({ top: start + distance * progress, behavior: 'instant' });
         if (t === 1) {
           animation = null;
@@ -87,7 +84,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
       const now = performance.now();
       const start = scrollY;
       const distance = (returning ? preview.start : preview.top) - start;
-      const duration = returning ? RETURN_DURATION : SNAP_DURATION;
+      const duration = returning ? 240 : SNAP_DURATION;
       // An input event can run just before the frame with an earlier timestamp.
       // Continue from the last painted position rather than repeating that frame.
       const time = returning ? now : Math.max(preview.time, now - 16);
