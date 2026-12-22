@@ -42,13 +42,26 @@ try {
       await page.locator('.case-demo-controls [role=tab]').nth(1).focus();
       await page.keyboard.press('ArrowRight');
       await expect(page.locator('.case-demo-controls [role=tab]').nth(2)).toHaveAttribute('aria-selected', 'true');
+      await page.locator('.case-index a').nth(2).click();
+      await expect.poll(() => page.locator('#case-build').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
+      await expect(page.locator('.work-steps li')).toHaveCount(3);
+      await expect(page.locator('details')).toHaveCount(slug === 'speaki' ? 1 : 0);
+      await page.screenshot({path: 'test-results/build-'+slug+'-'+width+'.png'});
+      if (slug === 'speaki') {
+        await page.locator('.case-records summary').click();
+        await expect(page.locator('.case-records details p')).toBeVisible();
+        await page.locator('.case-records summary').click();
+      }
       await page.locator('.case-index a').nth(3).click();
       await expect(page).toHaveURL(new RegExp(`/projects/${slug}/troubleshooting$`));
       await expect.poll(() => page.locator('#case-troubleshooting').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
 
-      await page.locator('.case-issues details').nth(1).locator('summary').click();
-      assert.equal(await page.locator('.case-issues details[open]').count(), 1);
-      assert(await page.locator('.case-issues details').nth(1).evaluate(element => element.open));
+      await expect(page.locator('.case-issues dl')).toHaveCount(slug === 'dual-brain' ? 2 : 3);
+      for (const row of await page.locator('.case-issues dl').all()) {
+        await expect(row.locator('dd')).toHaveCount(3);
+        await expect(row.locator('dd').last()).toBeInViewport({ratio: 1});
+      }
+      await page.screenshot({path: 'test-results/issues-'+slug+'-'+width+'.png'});
       await page.reload();
       await page.locator('.page-loader').waitFor({ state: 'detached' });
       await expect.poll(() => page.locator('#case-troubleshooting').evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);

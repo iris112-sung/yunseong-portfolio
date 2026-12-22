@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, ArrowUpRight, ChevronDown, CircleCheck, Search, Wrench } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, ArrowDown, ArrowUpRight, ChevronDown } from 'lucide-react';
 import { motion, useReducedMotion } from 'motion/react';
 import { pilotFindings } from '../projects';
 import { projectDetails } from '../projectDetails';
@@ -102,21 +102,36 @@ function Evidence({ project, lang, brief }) {
   </section>;
 }
 
-function Issues({ study, lang, slug }) {
-  const ko = lang === 'ko';
-  const parts = [
-    ['problem', Search, ko ? '문제' : 'Problem'],
-    ['decision', Wrench, ko ? '내가 한 일' : 'My decision'],
-    ['result', CircleCheck, ko ? '결과와 한계' : 'Result and limits']
-  ];
+function WorkSteps({ slug, lang }) {
+  const work = projectDetails[slug];
+  const extra = work.supplement?.[lang];
+  return <div className="case-records">
+    <ol className="work-steps">
+      {work[lang].map(([title, body], i) => <li key={i}>
+        <span className="step-number" aria-hidden="true">0{i + 1}</span>
+        <div><h3>{title}</h3><p>{body}</p></div>
+      </li>)}
+    </ol>
+    {extra && <details>
+      <summary>{extra[0]}<ChevronDown size={18}/></summary>
+      <p>{extra[1]}</p>
+    </details>}
+  </div>;
+}
+
+function Issues({ study, lang }) {
+  const labels = lang === 'ko' ? ['문제', '내가 한 일', '결과와 한계'] : ['Problem', 'My decision', 'Result and limits'];
   return <div className="case-issues">
-    {study.issues.map((issue, i) => <details key={i} name={'issues-' + slug} open={i === 0}>
-      <summary><small>{issue.kind[lang]}</small><h3>{issue.title[lang]}</h3><ChevronDown size={22}/></summary>
-      <dl>{parts.map(([key, Icon, label], j) => <div key={key}>
-        <dt><Icon size={19}/>{label}{j < 2 && <ArrowRight size={18}/>}</dt>
-        <dd>{issue[key][lang]}</dd>
-      </div>)}</dl>
-    </details>)}
+    <div className="issue-headings" aria-hidden="true">
+      {labels.map((label, i) => <div key={label}>
+        <span className="step-number">0{i + 1}</span>{label}{i < 2 && <ArrowRight size={18}/>}
+      </div>)}
+    </div>
+    {study.issues.map((issue, i) => <dl key={i}>
+      {['problem','decision','result'].map((key, j) => <div key={key}>
+        <dt>{labels[j]}</dt><dd>{issue[key][lang]}</dd>
+      </div>)}
+    </dl>)}
   </div>;
 }
 
@@ -144,11 +159,9 @@ export default function ProjectCaseStudy({ project, projects, lang, setLang, rea
     <h1>{ko ? '프로젝트를 찾을 수 없습니다.' : 'Project not found.'}</h1>
     <a href="#projects">{ko ? '프로젝트 목록' : 'All projects'}</a>
   </div>;
-  const { slug, name, tags } = project;
+  const { slug, tags } = project;
   const study = projectCaseStudies[slug];
   const brief = briefs[slug][lang];
-  const notes = projectDetails[name][lang].filter(([heading]) =>
-    !['문제 정의','Problem','기간 · 상태','Timeline and status'].includes(heading));
   const research = slug === 'dual-brain';
   const returnLabel = ko ? '프로젝트 목록' : 'All projects';
 
@@ -179,16 +192,12 @@ export default function ProjectCaseStudy({ project, projects, lang, setLang, rea
           <p>{study.period[lang]}</p>
           <small>{tags.join(' · ')}</small>
         </div>
-        <div className="case-records">
-          {notes.map(([heading, body], i) => <details key={i} name="notes" open={i === 0}>
-            <summary><h3>{heading}</h3><ChevronDown size={20}/></summary><p>{body}</p>
-          </details>)}
-        </div>
+        <WorkSteps slug={slug} lang={lang}/>
       </section>
       <section className="case-section case-trouble" id="case-troubleshooting">
         <div className="folio-width">
           <h2>{ko ? '문제 해결' : 'Troubleshooting'}</h2>
-          <Issues slug={slug} study={study} lang={lang}/>
+          <Issues study={study} lang={lang}/>
         </div>
       </section>
       <section className="case-section folio-width" id="case-benchmark">

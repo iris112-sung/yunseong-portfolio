@@ -2,6 +2,7 @@ import { useEffect } from 'react';
 
 const GESTURE_GAP = 120;
 const TRIGGER = 12;
+const ARRIVAL_PAUSE = 260;
 
 export default function useScreenScroll(enabled, slug, reduced) {
   useEffect(() => {
@@ -13,13 +14,13 @@ export default function useScreenScroll(enabled, slug, reduced) {
     let lastWheel = 0;
     let previous = 0;
     let destination = null;
-    let queued = 0;
+    let resumeAt = 0;
     let timeout;
 
     function reset() {
       clearTimeout(timeout);
       destination = null;
-      queued = 0;
+      resumeAt = 0;
       delta = 0;
       previous = 0;
     }
@@ -28,9 +29,9 @@ export default function useScreenScroll(enabled, slug, reduced) {
       if (destination === null || Math.abs(scrollY - destination) > 2) return;
       clearTimeout(timeout);
       destination = null;
-      const next = queued;
-      queued = 0;
-      if (next) advance(targetFor(next));
+      // Anchor to arrival, not the last wheel event: momentum cannot extend the pause.
+      resumeAt = performance.now() + ARRIVAL_PAUSE;
+      delta = 0;
     }
 
     function targetFor(sign) {
@@ -50,7 +51,6 @@ export default function useScreenScroll(enabled, slug, reduced) {
     }
 
     function advance(top) {
-      if (top === null) return;
       destination = top;
       window.scrollTo({ top: destination, behavior: 'smooth' });
       // Also release on interrupted scrolls and browsers without scrollend.
@@ -71,27 +71,29 @@ export default function useScreenScroll(enabled, slug, reduced) {
       const amount = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
       const reversing = previous * amount < 0;
       const fresh = !previous || reversing || now - lastWheel > GESTURE_GAP;
-      const decaying = !fresh && Math.abs(amount) < Math.abs(previous);
+      // Trackpads can round the end of a fling to many identical small ticks.
+      const decaying = !fresh && (Math.abs(amount) < Math.abs(previous) ||
+        (amount === previous && Math.abs(amount) < TRIGGER));
       lastWheel = now;
-      if (reversing) reset();
       if (fresh) delta = 0;
       previous = amount;
 
-      const moving = destination !== null;
-      const top = moving ? null : targetFor(sign);
-      if (!moving && top === null) {
+      // Never queue ticks from an ongoing transition or its inertial tail.
+      if (destination !== null || now < resumeAt) {
+        event.preventDefault();
+        return;
+      }
+      const top = targetFor(sign);
+      if (top === null) {
         reset();
         return;
       }
       event.preventDefault();
-      // While moving, queue only a distinct gesture. Once settled, steady
-      // wheel ticks can continue immediately, but a fading tail cannot.
-      if (!delta && (moving ? !fresh : decaying)) return;
+      if (!delta && decaying) return;
       delta += amount;
       if (Math.abs(delta) < TRIGGER) return;
       delta = 0;
-      if (moving) queued = sign;
-      else advance(top);
+      advance(top);
     }
 
     window.addEventListener('wheel', onWheel, { passive: false });

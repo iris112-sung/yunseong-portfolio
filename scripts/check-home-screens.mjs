@@ -47,6 +47,7 @@ try {
     await expect.poll(() => wheelPage.locator(selector).evaluate(el => Math.abs(el.getBoundingClientRect().top))).toBeLessThan(2);
   };
   async function nudge(selector, direction = 1) {
+    await wheelPage.waitForTimeout(320);
     await wheelPage.mouse.move(300,330);
     for (const amount of [16, 24, 14, 8, 5, 2]) await wheelPage.mouse.wheel(0, direction * amount);
     await at(selector);

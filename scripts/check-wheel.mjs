@@ -20,33 +20,28 @@ try {
   ]) {
     await open(hash);
     await at(first);
-    // Continuous wheel ticks, without a long pause between pages.
-    // Stop sending ticks as soon as the next transition starts. The number
-    // delivered per animation varies with the host's frame rate.
-    const deadline = Date.now() + 1800;
-    while (Date.now() < deadline) {
-      await page.mouse.wheel(0, 60);
-      await page.waitForTimeout(28);
-      if (await page.locator(second).evaluate(el => el.getBoundingClientRect().top < -2)) break;
-    }
-    await at(third);
-    await page.mouse.wheel(0, -60);
+    // Neither input during transit nor a final strong tick on arrival should queue a page.
+    await page.mouse.wheel(0, 220);
+    await page.waitForTimeout(180);
+    await page.mouse.wheel(0, 170);
+    await page.waitForFunction(sel => Math.abs(document.querySelector(sel).getBoundingClientRect().top) < 2, second);
+    await page.waitForTimeout(75);
+    await page.mouse.wheel(0, 90);
+    await page.waitForTimeout(500);
     await at(second);
-    await page.mouse.wheel(0, -60);
-    await at(first);
-    console.log('PASS: continuous input and reverse', first);
-
-    // A second nudge while the first smooth scroll is still underway.
-    await page.mouse.wheel(0, 32);
-    await page.waitForTimeout(230);
-    await page.mouse.wheel(0, 32);
+    await page.mouse.wheel(0, 30);
     await at(third);
-    console.log('PASS: quick second gesture', first);
+    await page.waitForTimeout(320);
+    console.log('PASS: arrival pause and fresh gesture', first);
 
     // A single trackpad fling decays over several hundred milliseconds.
     for (const amount of [40, 56, 70, 58, 51, 43, 32, 24, 18, 14, 11, 8, 6, 4, 2, 1]) {
       await page.mouse.wheel(0, -amount);
       await page.waitForTimeout(34);
+    }
+    for (let i = 0; i < 20; i++) {
+      await page.mouse.wheel(0, -1);
+      await page.waitForTimeout(16);
     }
     await page.waitForTimeout(500);
     await at(second);

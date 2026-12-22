@@ -15,9 +15,21 @@ export const projectCaseStudies = {
       { title: copy('추천과 리포트', 'Recommend'), body: copy('사업 조건에 맞는 정보를 선택과 검토로 이어줍니다.', 'Bring business-relevant information into a recommendation and report.') }
     ],
     issues: [
-      { kind: copy('기술 선택', 'Technical choice'), title: copy('전체 모델 학습의 부담을 줄이기', 'Reducing the burden of full-model training'), problem: copy('정책 문서 해석에 모델을 맞추면서도 전체 파라미터를 다시 학습하는 부담을 고려해야 했습니다.', 'Adapting the model to policy interpretation also required considering the cost of training all parameters.'), decision: copy('PyTorch와 Hugging Face Transformers를 사용하고, LoRA 기반의 파라미터 효율적 파인튜닝을 적용했습니다.', 'Used PyTorch, Hugging Face Transformers and LoRA-based parameter-efficient fine-tuning.'), result: copy('LoRA를 학습 방식으로 선택했습니다. 메모리 절감률이나 학습 시간 개선 수치는 별도로 기록되지 않았습니다.', 'LoRA was the chosen training method. Memory savings and training-time improvements have not been quantified in the available record.') },
-      { kind: copy('설계 이슈', 'Design consideration'), title: copy('정책 요약과 지원 자격 판단을 구분하기', 'Separating a summary from an eligibility decision'), problem: copy('읽기 쉬운 요약이라도 조건과 예외가 빠지면 실제 신청 판단에 충분하지 않을 수 있습니다.', 'A readable summary can still omit conditions and exceptions needed for an application decision.'), decision: copy('정책 원문 분석을 별도 단계로 두고, 추천과 리포트가 어떤 조건을 근거로 하는지 검토하는 방향으로 설계했습니다.', 'Designed source-document analysis as a separate step and identified eligibility reasoning as a review requirement.'), result: copy('서비스 설계에서 다룬 과제입니다. 조건 누락률과 추천 근거 일치 여부는 후속 검증 항목입니다.', 'This is a design consideration. Missing-condition rates and consistency with recommendation evidence remain validation tasks.') },
-      { kind: copy('검증 과제', 'Validation task'), title: copy('그럴듯한 답변과 유효한 추천 사이', 'A plausible answer is not a validated recommendation'), problem: copy('자연스럽게 작성된 리포트만으로 추천 품질이 증명되지는 않습니다.', 'A well-written report alone does not establish recommendation quality.'), decision: copy('조건 일치, 원문 근거, 예외 조건을 분리해 평가하는 기준을 다음 검증 과제로 정리했습니다.', 'The next evaluation should separate eligibility matching, source evidence and exception handling.'), result: copy('공개된 정량 평가가 없어 정확도나 운영 성과를 수치로 제시하지 않습니다.', 'No public quantitative evaluation is available, so no accuracy or production-impact figures are claimed.') }
+      {
+        problem: copy('모델 전체를 재학습하지 않고 정책 문서에 맞춰야 했습니다.', 'We needed to adapt to policy documents without retraining the whole model.'),
+        decision: copy('기존 가중치를 고정하고 LoRA로 일부만 학습했습니다.', 'I froze the base weights and trained LoRA adapters.'),
+        result: copy('전체 재학습은 피했지만 절감률은 측정하지 않았습니다.', 'This avoided a full retrain. Savings were not measured.')
+      },
+      {
+        problem: copy('요약에서 지원 조건이 빠질 수 있었습니다.', 'Summaries could omit eligibility rules.'),
+        decision: copy('추천 전에 원문에서 조건과 예외를 따로 추리도록 설계했습니다.', 'I separated rule and exception extraction from recommendations.'),
+        result: copy('추천 근거를 원문과 대조하도록 설계했습니다.', 'The design links each reason back to the notice.')
+      },
+      {
+        problem: copy('문장이 자연스러워도 추천이 틀릴 수 있습니다.', 'A fluent report can still be wrong.'),
+        decision: copy('조건 일치, 출처, 예외 누락을 별도 평가 항목으로 나눴습니다.', 'I defined checks for eligibility, evidence and exceptions.'),
+        result: copy('평가 기준을 정했고 추천 정확도는 아직 검증 전입니다.', 'The criteria are set. Accuracy still needs testing.')
+      }
     ],
     benchmarks: [
       { name: '기업마당', url: 'https://www.bizinfo.go.kr/sii/siia/selectSIIA200View.do', observation: copy('분야별 지원사업 공고를 탐색하는 정책 정보 서비스.', 'A policy-information service for browsing support-program notices.'), lesson: copy('공고를 찾는 경험 다음에, 내 사업과 조건을 비교하는 해석 단계를 연결합니다.', 'Connect notice discovery to an interpretation step that compares conditions with the business.') },
@@ -40,8 +52,16 @@ export const projectCaseStudies = {
       { title: copy('2배', '2×'), body: copy('독립 검토는 13개를 모두 끝냈지만 통과 건수는 7개로 그대로였습니다.', 'Independent review completed all thirteen but still passed seven.') }
     ],
     issues: [
-      { kind: copy('평가 기준', 'Scoring'), title: copy('완료와 성공을 따로 집계하기', 'Separating completion from success'), problem: copy('완료한 과제만 보면 1배에서 두 구성 모두 통과율이 100%입니다.', 'Both configurations passed 100% of completed tasks at 1×.'), decision: copy('미완료 과제를 포함해 전체 13개를 분모로 삼았습니다.', 'I kept all 13 tasks in the denominator.'), result: copy('실제로 해결한 과제는 각각 5개라는 점이 드러났습니다.', 'Each configuration solved just five tasks.') },
-      { kind: copy('재현성', 'Reproducibility'), title: copy('한 번의 결과로 우열을 정하지 않기', 'Avoiding a ranking from one run'), problem: copy('같은 구성도 실행에 따라 통과 건수가 달라졌습니다.', 'Pass counts varied between runs.'), decision: copy('반복 과제의 결과와 후속 실험을 예산별 비교와 분리했습니다.', 'I reported repeated tasks and follow-up runs separately.'), result: copy('현재 수치는 예비 관찰이며 검토 방식의 일반적인 우위를 뜻하지 않습니다.', 'These pilot results do not establish general superiority.') }
+      {
+        problem: copy('끝낸 과제만 세면 두 방식 모두 정답률 100%였습니다.', 'Both scored 100% on finished tasks.'),
+        decision: copy('기본 한도에서 미완료 8개를 포함해 전체 13개를 분모로 삼았습니다.', 'I included all 13 tasks, even the 8 unfinished at the base cap.'),
+        result: copy('실제로 두 방식이 해결한 과제는 각각 5개였습니다.', 'Both solved only 5 of 13 tasks.')
+      },
+      {
+        problem: copy('같은 조건에서도 실행마다 결과가 달랐습니다.', 'Repeated runs produced different results.'),
+        decision: copy('반복 실행과 후속 실험을 예산별 비교에서 분리했습니다.', 'I kept repeat runs and follow-ups separate from the budget comparison.'),
+        result: copy('한 번의 결과로 우열을 정하지 않고 예비 관찰로 남겼습니다.', 'I reported pilot observations rather than a general ranking.')
+      }
     ],
     benchmarks: [
       {name:'AI Agents That Matter', url:'https://arxiv.org/abs/2407.01502', observation:copy('정확도와 비용을 함께 비교합니다.', 'Evaluates accuracy alongside cost.'), lesson:copy('채점 통과 건수와 토큰 사용량을 함께 기록했습니다.', 'Track passes and token use together.')},
@@ -64,9 +84,21 @@ export const projectCaseStudies = {
       { title: copy('검증 → 주문', 'Validate → Order'), body: copy('실제 DB의 메뉴·가격·재고·판매 여부를 검증하도록 설계했습니다.', 'The design checks actual menu, price, stock and availability data.') }
     ],
     issues: [
-      { kind: copy('비교 실험', 'Experiment'), title: copy('한국어·사투리 주문 음성의 인식 차이', 'Recognition differences in Korean and dialect speech'), problem: copy('같은 주문 음성에서도 Whisper 모델 크기에 따라 인식 결과가 달랐습니다.', 'Whisper model sizes produced different results for the same order recordings.'), decision: copy('base·small·medium을 같은 음성으로 비교했습니다. 주문 도메인 initial prompt, beam size 5, temperature 0, 이전 문장 의존성 제거를 검토·조정했습니다.', 'Compared base, small and medium on identical recordings. Explored domain prompts, beam size 5, temperature 0 and disabling previous-text conditioning.'), result: copy('테스트한 사투리 샘플에서는 medium이 상대적으로 안정적이었습니다. 샘플 범위를 넘어 일반화하지 않으며 정확도·지연시간 수치는 아직 정리하지 않았습니다.', 'Medium was qualitatively more stable on the tested dialect samples. This is not generalized beyond those samples; accuracy and latency have not been quantified.') },
-      { kind: copy('개발 방식', 'Development decision'), title: copy('화면이 완성되기 전에 AI를 검증하기', 'Testing AI before the interface is ready'), problem: copy('프론트엔드 완성을 기다리면 음성 인식 실험과 서버 검증도 함께 늦어질 수 있었습니다.', 'Waiting for the frontend could also delay speech experiments and server validation.'), decision: copy('초기에는 스트리밍 대신 녹음 종료 후 .m4a·.wav 파일을 HTTP API로 전달하도록 설계했습니다. 키오스크의 녹음·전송과 GPU 서버의 추론을 분리했습니다.', 'Initially designed uploads of completed .m4a/.wav recordings instead of streaming, separating recording/transmission from GPU inference.'), result: copy('AI 영역을 독립적으로 검증할 수 있는 개발 구조를 잡았습니다. 스트리밍은 후속 검토 범위입니다.', 'Established a structure for independent AI validation. Streaming remains a later consideration.') },
-      { kind: copy('설계 이슈', 'Design consideration'), title: copy('인식한 메뉴가 실제로 판매 중인지 확인하기', 'Checking that an interpreted item is actually available'), problem: copy('인식과 해석이 자연스러워도 실제 메뉴·가격·재고와 다르면 주문을 확정할 수 없습니다.', 'Even a plausible interpretation cannot be confirmed if it conflicts with menu, price or stock data.'), decision: copy('AI 해석과 Backend DB 검증을 분리하고, 사용자에게 주문 후보를 확인받는 흐름을 설계했습니다. 수정·취소 명령도 처리 범위에 포함했습니다.', 'Separated AI interpretation from backend validation, with user confirmation of the order candidate and support for correction/cancellation in the design.'), result: copy('파이프라인 설계에 반영했습니다. RAG·SLM과 전체 주문 기능의 구현·운영 완료를 의미하지는 않습니다.', 'Reflected in the pipeline design. RAG/SLM interpretation and the full ordering workflow are not claimed as completed production features.') }
+      {
+        problem: copy('같은 사투리 주문도 다르게 들렸습니다.', 'Dialect transcripts varied by model.'),
+        decision: copy('녹음은 고정하고 Whisper 모델 크기만 바꿔 비교했습니다.', 'I replayed identical clips on three Whisper sizes.'),
+        result: copy('테스트한 음성에서는 medium이 비교적 안정적이었습니다.', 'Medium was more consistent on the samples tested.')
+      },
+      {
+        problem: copy('화면 개발을 기다리면 실험이 늦어집니다.', 'Waiting for the UI would delay testing.'),
+        decision: copy('녹음 파일 전송과 GPU 서버 추론을 분리했습니다.', 'I separated file upload from GPU inference.'),
+        result: copy('화면 없이도 음성 파일로 시험할 수 있게 설계했습니다.', 'The design allows testing without the UI.')
+      },
+      {
+        problem: copy('말을 정확히 알아들어도 품절일 수 있습니다.', 'A correctly heard item may be sold out.'),
+        decision: copy('사용자 확인과 메뉴 DB 검증을 나눴습니다.', 'I separated user confirmation from database checks.'),
+        result: copy('재고 확인 후 확정하는 흐름을 설계했고 연동은 남아 있습니다.', 'The stock check is designed but not yet integrated.')
+      }
     ],
     benchmarks: [
       { name: 'CLOVA Speech', url: 'https://guide.ncloud-docs.com/docs/en/clovaspeech-overview', observation: copy('단문·장문·스트리밍 음성 인식과 결과 편집을 제공하는 음성 API 서비스.', 'A speech API service with short-form, long-form and streaming recognition and transcript editing.'), lesson: copy('인식 결과를 수정하고 확인하는 단계를 음성 주문 경험에도 분리해 둡니다.', 'Keep a distinct correction and confirmation step in the voice-ordering experience.') },
