@@ -20,6 +20,10 @@ try {
   ]) {
     await open(hash);
     await at(first);
+    // A light, isolated brush should not start a transition.
+    await page.mouse.wheel(0, 15);
+    await page.waitForTimeout(250);
+    await at(first);
     // Neither input during transit nor a final strong tick on arrival should queue a page.
     await page.mouse.wheel(0, 220);
     await page.waitForTimeout(180);
@@ -29,7 +33,9 @@ try {
     await page.mouse.wheel(0, 90);
     await page.waitForTimeout(500);
     await at(second);
-    await page.mouse.wheel(0, 30);
+    // Two small ticks in the same gesture should still advance one screen.
+    await page.mouse.wheel(0, 10);
+    await page.mouse.wheel(0, 10);
     await at(third);
     await page.waitForTimeout(320);
     console.log('PASS: arrival pause and fresh gesture', first);
@@ -44,6 +50,9 @@ try {
       await page.waitForTimeout(16);
     }
     await page.waitForTimeout(500);
+    await at(second);
+    await page.mouse.wheel(0, -15);
+    await page.waitForTimeout(250);
     await at(second);
     await page.mouse.wheel(0, -18);
     await at(first);
