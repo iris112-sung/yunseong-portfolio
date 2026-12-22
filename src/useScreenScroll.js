@@ -2,7 +2,6 @@ import { useEffect } from 'react';
 
 const GESTURE_GAP = 120;
 const SNAP_FRACTION = 0.10;
-const SNAP_DURATION = 520;
 const RELEASE_DELAY = 220;
 const ARRIVAL_PAUSE = 260;
 
@@ -15,8 +14,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
     let preview = null;
     let lastWheel = 0;
     let previous = 0;
-    let animation = null;
-    let frame = 0;
+    let destination = null;
     let resumeAt = 0;
     let timeout;
 
@@ -27,12 +25,23 @@ export default function useScreenScroll(enabled, slug, reduced) {
 
     function reset() {
       clearTimeout(timeout);
-      cancelAnimationFrame(frame);
-      frame = 0;
-      animation = null;
+      destination = null;
       resumeAt = 0;
       clearPreview();
       previous = 0;
+    }
+
+    function finish() {
+      if (preview?.returning && Math.abs(scrollY - preview.start) <= 1) {
+        reset();
+        return;
+      }
+      if (destination === null || Math.abs(scrollY - destination) > 2) return;
+      clearTimeout(timeout);
+      destination = null;
+      clearPreview();
+      // Anchor to arrival, not the last wheel event: momentum cannot extend the pause.
+      resumeAt = performance.now() + ARRIVAL_PAUSE;
     }
 
     function targetFor(sign) {
@@ -51,47 +60,20 @@ export default function useScreenScroll(enabled, slug, reduced) {
       return scrollY + (sign < 0 ? target.bottom - innerHeight : target.top);
     }
 
-    function render(now) {
-      frame = 0;
-      if (animation) {
-        const { start, distance, time, duration, slope, returning } = animation;
-        const t = Math.min(1, Math.max(0, (now - time) / duration));
-        // Cubic Hermite: carry the wheel velocity into the snap and arrive at rest.
-        const progress = t * t * (3 - 2 * t) + slope * t * (1 - t) ** 2;
-        window.scrollTo({ top: start + distance * progress, behavior: 'instant' });
-        if (t === 1) {
-          animation = null;
-          clearPreview();
-          if (!returning) resumeAt = performance.now() + ARRIVAL_PAUSE;
-          return;
-        }
-      } else {
-        // Coalesce wheel events and soften discrete ticks before the threshold.
-        const dt = Math.max(1, now - preview.time);
-        const gap = preview.start + preview.offset - preview.y;
-        const step = gap * (1 - Math.exp(-dt / 16));
-        const settled = Math.abs(gap - step) < 0.5;
-        preview.y += settled ? gap : step;
-        preview.velocity = step / dt;
-        preview.time = now;
-        window.scrollTo({ top: preview.y, behavior: 'instant' });
-        if (settled) return;
-      }
-      frame = requestAnimationFrame(render);
+    function advance(top) {
+      destination = top;
+      window.scrollTo({ top: destination, behavior: 'smooth' });
+      // Also release on interrupted scrolls and browsers without scrollend.
+      timeout = setTimeout(() => {
+        if (Math.abs(scrollY - destination) <= 2) finish();
+        else reset();
+      }, 900);
     }
 
-    function settle(returning) {
-      const now = performance.now();
-      const start = scrollY;
-      const distance = (returning ? preview.start : preview.top) - start;
-      const duration = returning ? 240 : SNAP_DURATION;
-      // An input event can run just before the frame with an earlier timestamp.
-      // Continue from the last painted position rather than repeating that frame.
-      const time = returning ? now : Math.max(preview.time, now - 16);
-      const speed = now - preview.time < 50 ? preview.velocity : 0;
-      const slope = returning ? 0 : Math.min(1.8, Math.max(0.6, speed * duration / distance));
-      animation = { start, distance, time, duration, slope, returning };
-      if (!frame) frame = requestAnimationFrame(render);
+    function returnToStart() {
+      preview.returning = true;
+      window.scrollTo({ top: preview.start, behavior: 'smooth' });
+      timeout = setTimeout(reset, 600);
     }
 
     function onWheel(event) {
@@ -99,6 +81,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
           Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
           event.target.closest?.('select, input, textarea, [contenteditable=true]')) return;
 
+      finish();
       const now = performance.now();
       const sign = Math.sign(event.deltaY);
       const amount = event.deltaY * (event.deltaMode === 1 ? 16 : event.deltaMode === 2 ? innerHeight : 1);
@@ -110,7 +93,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
       previous = amount;
 
       // Never queue ticks from an ongoing transition or its inertial tail.
-      if ((animation && !animation.returning) || now < resumeAt) {
+      if (destination !== null || now < resumeAt) {
         event.preventDefault();
         return;
       }
@@ -123,7 +106,7 @@ export default function useScreenScroll(enabled, slug, reduced) {
         event.preventDefault();
         if (resumeAt && decaying) return;
         resumeAt = 0;
-        preview = { start: scrollY, top, sign, offset: 0, y: scrollY, time: now, velocity: 0 };
+        preview = { start: scrollY, top, sign, offset: 0, returning: false };
         // Native mandatory snapping would erase the first few pixels of travel.
         document.documentElement.classList.add('wheel-preview');
       } else {
@@ -131,35 +114,37 @@ export default function useScreenScroll(enabled, slug, reduced) {
       }
 
       clearTimeout(timeout);
-      if (animation?.returning) {
-        animation = null;
+      if (preview.returning) {
         preview.offset = scrollY - preview.start;
-        preview.y = scrollY;
-        preview.time = now;
-        preview.velocity = 0;
+        preview.returning = false;
       }
+      const following = preview.offset !== 0;
       preview.offset += amount;
       const travel = preview.sign * preview.offset;
       if (travel <= 0) {
         window.scrollTo({ top: preview.start, behavior: 'instant' });
         reset();
       } else if (travel >= innerHeight * SNAP_FRACTION) {
-        settle(false);
+        // Carry the last partial wheel tick into the browser's native snap.
+        if (following) {
+          window.scrollTo({ top: preview.start + preview.sign * innerHeight * SNAP_FRACTION, behavior: 'instant' });
+        }
+        advance(preview.top);
       } else {
-        if (!frame) frame = requestAnimationFrame(render);
-        timeout = setTimeout(() => settle(true), RELEASE_DELAY);
+        window.scrollTo({ top: preview.start + preview.offset, behavior: 'instant' });
+        timeout = setTimeout(returnToStart, RELEASE_DELAY);
       }
     }
 
     window.addEventListener('wheel', onWheel, { passive: false });
-    window.addEventListener('hashchange', reset);
+    window.addEventListener('scrollend', finish);
     window.addEventListener('pointerdown', reset);
     window.addEventListener('keydown', reset);
     window.addEventListener('resize', reset);
     return () => {
       reset();
       window.removeEventListener('wheel', onWheel);
-      window.removeEventListener('hashchange', reset);
+      window.removeEventListener('scrollend', finish);
       window.removeEventListener('pointerdown', reset);
       window.removeEventListener('keydown', reset);
       window.removeEventListener('resize', reset);
