@@ -17,8 +17,7 @@ try {
   async function checkPreview(amount) {
     const start = await page.evaluate(() => scrollY);
     await page.mouse.wheel(0, amount);
-    await page.waitForTimeout(90);
-    expect(await page.evaluate(() => scrollY)).toBeCloseTo(start + amount, 0);
+    await page.waitForFunction(y => Math.abs(scrollY - y) < 0.5, start + amount, { timeout: 1000 });
     await expect.poll(() => page.evaluate(() => scrollY)).toBe(start);
   }
   for (const [hash, first, second, third] of [
@@ -27,8 +26,8 @@ try {
   ]) {
     await open(hash);
     await at(first);
-    // Follow the wheel below 15% of 720px, then settle back on release.
-    await checkPreview(107);
+    // Follow the wheel below 10% of 720px, then settle back on release.
+    await checkPreview(71);
     await at(first);
     // Neither input during transit nor a final strong tick on arrival should queue a page.
     await page.mouse.wheel(0, 220);
@@ -40,8 +39,8 @@ try {
     await page.waitForTimeout(500);
     await at(second);
     // Crossing the threshold with two smaller ticks advances one screen.
-    await page.mouse.wheel(0, 60);
-    await page.mouse.wheel(0, 48);
+    await page.mouse.wheel(0, 40);
+    await page.mouse.wheel(0, 32);
     await at(third);
     await page.waitForTimeout(320);
     console.log('PASS: arrival pause and fresh gesture', first);
@@ -57,9 +56,9 @@ try {
     }
     await page.waitForTimeout(500);
     await at(second);
-    await checkPreview(-70);
+    await checkPreview(-71);
     await at(second);
-    await page.mouse.wheel(0, -108);
+    await page.mouse.wheel(0, -72);
     await at(first);
     console.log('PASS: momentum and next gesture', first);
   }
