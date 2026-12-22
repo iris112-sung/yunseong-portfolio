@@ -80,7 +80,7 @@ export default function App() {
     return () => { document.body.style.overflow = previous; };
   }, [ready]);
   useEffect(() => {
-    document.title = caseProject ? `${caseProject.name} · Yunseong Bae` : article ? `${article.title} · Study Archive` : 'Yunseong Bae · AI Engineer';
+    document.title = caseProject ? `${caseProject.name} · Yunseong Bae` : article ? `${article.title} · Study Archive` : 'Yunseong Bae · Aspiring AI Research Engineer';
     if (!ready) return;
     const view = isProjectPage ? 'project/' + caseProject?.slug : isBlog ? 'archive' : 'portfolio';
     const sameCase = isProjectPage && positionedView.current === view;

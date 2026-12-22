@@ -232,6 +232,9 @@ html:has(.opening) { scroll-padding-top: 0; }
 }
 @media (max-width: 1020px) {
   .signature { min-height: 510px; }
+  .signature .byline { flex-direction: column; align-items: flex-start; gap: 3px; }
+  .signature .byline i { display: none; }
+  .signature .byline span { font-size: 16px; }
   .signature .wave { width: 58%; height: 76%; top: 13%; right: -9%; }
   .signature h1 { font-size: 78px; }
   .signature .bio { font-size: 16px; max-width: 345px; }

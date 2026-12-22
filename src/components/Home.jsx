@@ -71,11 +71,11 @@ export default function Home({ lang, reviews, reviewLink, workView }) {
         sizes="(max-width: 570px) 112vw, 60vw" fetchPriority="high" width="2400" height="1500"/>
       <div className="folio-width">
         <h1><span>Yunseong</span><br/><em>Bae<span>.</span></em></h1>
-        <p className="byline">{ko ? '배윤성' : 'Yunseong Bae'} <i/> AI Engineer</p>
+        <p className="byline">{ko ? '배윤성' : 'Yunseong Bae'} <i/> <span>Aspiring AI Research Engineer</span></p>
         <div className="bio">
           <p>{ko ? '제한된 컴퓨팅 자원에서도 고효율의 추론이 가능할까?' : 'Can inference be highly efficient with limited computing resources?'}</p>
-          {ko ? '양자화와 추론 최적화를 공부합니다. 같은 입력으로 모델을 비교하며 어떤 답이 달라지는지 직접 확인합니다.' :
-            'I study quantization and inference optimization. I run the same inputs through different models to see which answers change.'}
+          {ko ? '한정된 자원으로 정확도를 최대한 유지하면서 추론 효율을 높이는 방법을 고민합니다. 이를 위해 양자화와 추론 최적화를 공부하고 있습니다.' :
+            'I study quantization and inference optimization. My goal is to help AI run faster and use less memory while keeping its answers as accurate as possible.'}
         </div>
       </div>
     </section>
