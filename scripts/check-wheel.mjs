@@ -14,15 +14,21 @@ try {
     await page.evaluate(() => document.fonts.ready);
     await page.mouse.move(350, 320);
   }
+  async function checkPreview(amount) {
+    const start = await page.evaluate(() => scrollY);
+    await page.mouse.wheel(0, amount);
+    await page.waitForTimeout(90);
+    expect(await page.evaluate(() => scrollY)).toBeCloseTo(start + amount, 0);
+    await expect.poll(() => page.evaluate(() => scrollY)).toBe(start);
+  }
   for (const [hash, first, second, third] of [
     ['', '.opening', '#about', '#projects'],
     ['#/projects/speaki', '#case-overview', '#case-workflow', '#case-build']
   ]) {
     await open(hash);
     await at(first);
-    // A single tick just below the threshold should not start a transition.
-    await page.mouse.wheel(0, 35);
-    await page.waitForTimeout(250);
+    // Follow the wheel below 15% of 720px, then settle back on release.
+    await checkPreview(107);
     await at(first);
     // Neither input during transit nor a final strong tick on arrival should queue a page.
     await page.mouse.wheel(0, 220);
@@ -33,9 +39,9 @@ try {
     await page.mouse.wheel(0, 90);
     await page.waitForTimeout(500);
     await at(second);
-    // Two small ticks in the same gesture should still advance one screen.
-    await page.mouse.wheel(0, 18);
-    await page.mouse.wheel(0, 18);
+    // Crossing the threshold with two smaller ticks advances one screen.
+    await page.mouse.wheel(0, 60);
+    await page.mouse.wheel(0, 48);
     await at(third);
     await page.waitForTimeout(320);
     console.log('PASS: arrival pause and fresh gesture', first);
@@ -51,10 +57,9 @@ try {
     }
     await page.waitForTimeout(500);
     await at(second);
-    await page.mouse.wheel(0, -35);
-    await page.waitForTimeout(250);
+    await checkPreview(-70);
     await at(second);
-    await page.mouse.wheel(0, -36);
+    await page.mouse.wheel(0, -108);
     await at(first);
     console.log('PASS: momentum and next gesture', first);
   }

@@ -1,7 +1,8 @@
 import { useEffect } from 'react';
 
 const GESTURE_GAP = 120;
-const TRIGGER = 36;
+const SNAP_FRACTION = 0.15;
+const RELEASE_DELAY = 220;
 const ARRIVAL_PAUSE = 260;
 
 export default function useScreenScroll(enabled, slug, reduced) {
@@ -10,28 +11,37 @@ export default function useScreenScroll(enabled, slug, reduced) {
     const screens = Array.from(document.querySelectorAll(slug ? '#project-main > section' : '#main > .folio > section'));
     if (!screens.length) return;
 
-    let delta = 0;
+    let preview = null;
     let lastWheel = 0;
     let previous = 0;
     let destination = null;
     let resumeAt = 0;
     let timeout;
 
+    function clearPreview() {
+      preview = null;
+      document.documentElement.classList.remove('wheel-preview');
+    }
+
     function reset() {
       clearTimeout(timeout);
       destination = null;
       resumeAt = 0;
-      delta = 0;
+      clearPreview();
       previous = 0;
     }
 
     function finish() {
+      if (preview?.returning && Math.abs(scrollY - preview.start) <= 1) {
+        reset();
+        return;
+      }
       if (destination === null || Math.abs(scrollY - destination) > 2) return;
       clearTimeout(timeout);
       destination = null;
+      clearPreview();
       // Anchor to arrival, not the last wheel event: momentum cannot extend the pause.
       resumeAt = performance.now() + ARRIVAL_PAUSE;
-      delta = 0;
     }
 
     function targetFor(sign) {
@@ -60,6 +70,12 @@ export default function useScreenScroll(enabled, slug, reduced) {
       }, 900);
     }
 
+    function returnToStart() {
+      preview.returning = true;
+      window.scrollTo({ top: preview.start, behavior: 'smooth' });
+      timeout = setTimeout(reset, 600);
+    }
+
     function onWheel(event) {
       if (event.defaultPrevented || event.ctrlKey || event.metaKey || event.shiftKey ||
           Math.abs(event.deltaY) <= Math.abs(event.deltaX) ||
@@ -72,10 +88,8 @@ export default function useScreenScroll(enabled, slug, reduced) {
       const reversing = previous * amount < 0;
       const fresh = !previous || reversing || now - lastWheel > GESTURE_GAP;
       // Trackpads can round the end of a fling to many identical small ticks.
-      const decaying = !fresh && (Math.abs(amount) < Math.abs(previous) ||
-        (amount === previous && Math.abs(amount) < TRIGGER));
+      const decaying = !fresh && Math.abs(amount) <= Math.abs(previous);
       lastWheel = now;
-      if (fresh) delta = 0;
       previous = amount;
 
       // Never queue ticks from an ongoing transition or its inertial tail.
@@ -83,29 +97,52 @@ export default function useScreenScroll(enabled, slug, reduced) {
         event.preventDefault();
         return;
       }
-      const top = targetFor(sign);
-      if (top === null) {
-        reset();
-        return;
+      if (!preview) {
+        const top = targetFor(sign);
+        if (top === null) {
+          reset();
+          return;
+        }
+        event.preventDefault();
+        if (resumeAt && decaying) return;
+        resumeAt = 0;
+        preview = { start: scrollY, top, sign, offset: 0, returning: false };
+        // Native mandatory snapping would erase the first few pixels of travel.
+        document.documentElement.classList.add('wheel-preview');
+      } else {
+        event.preventDefault();
       }
-      event.preventDefault();
-      if (!delta && decaying) return;
-      delta += amount;
-      if (Math.abs(delta) < TRIGGER) return;
-      delta = 0;
-      advance(top);
+
+      clearTimeout(timeout);
+      if (preview.returning) {
+        preview.offset = scrollY - preview.start;
+        preview.returning = false;
+      }
+      preview.offset += amount;
+      const travel = preview.sign * preview.offset;
+      if (travel <= 0) {
+        window.scrollTo({ top: preview.start, behavior: 'instant' });
+        reset();
+      } else if (travel >= innerHeight * SNAP_FRACTION) {
+        advance(preview.top);
+      } else {
+        window.scrollTo({ top: preview.start + preview.offset, behavior: 'instant' });
+        timeout = setTimeout(returnToStart, RELEASE_DELAY);
+      }
     }
 
     window.addEventListener('wheel', onWheel, { passive: false });
     window.addEventListener('scrollend', finish);
     window.addEventListener('pointerdown', reset);
     window.addEventListener('keydown', reset);
+    window.addEventListener('resize', reset);
     return () => {
       reset();
       window.removeEventListener('wheel', onWheel);
       window.removeEventListener('scrollend', finish);
       window.removeEventListener('pointerdown', reset);
       window.removeEventListener('keydown', reset);
+      window.removeEventListener('resize', reset);
     };
   }, [enabled, slug, reduced]);
 }
