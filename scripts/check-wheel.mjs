@@ -18,7 +18,19 @@ try {
     const start = await page.evaluate(() => scrollY);
     await page.mouse.wheel(0, amount);
     await page.waitForFunction(y => Math.abs(scrollY - y) < 0.5, start + amount, { timeout: 1000 });
-    await expect.poll(() => page.evaluate(() => scrollY)).toBe(start);
+    const samples = await page.evaluate(origin => new Promise(resolve => {
+      const frames = [];
+      function sample(time) {
+        frames.push({ time, distance: Math.abs(scrollY - origin) });
+        if (scrollY === origin || time - frames[0].time > 1500) resolve(frames);
+        else requestAnimationFrame(sample);
+      }
+      requestAnimationFrame(sample);
+    }), start);
+    const moving = samples.filter(({ distance }) => distance < Math.abs(amount));
+    expect(moving.at(-1).distance).toBe(0);
+    expect(moving.at(-1).time - moving[0].time).toBeGreaterThan(300);
+    expect(samples.every((frame, i) => !i || frame.distance <= samples[i - 1].distance)).toBe(true);
   }
   for (const [hash, first, second, third] of [
     ['', '.opening', '#about', '#projects'],
